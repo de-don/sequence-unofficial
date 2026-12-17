@@ -19,6 +19,8 @@ from .models import (
     Dashboard,
     ExerciseLibraryItem,
     ExperimentalFeatures,
+    Goal,
+    GoalSummary,
     Preferences,
     ScheduleDay,
     SequenceModel,
@@ -187,6 +189,42 @@ METRICS_ACTIVITY_MAGIC_NUMBER = _ep(
     verified_on=VERIFIED_ON,
     note="observed live on 2026-11-25; 2-item sample, field meanings inferred from their names",
 )
+GOALS_LIST = _ep(
+    "goals_list", "/api/v1/goals", "goals", GoalSummary, returns="list", verified_on=WRITES_VERIFIED_ON
+)
+GOAL_GET = _ep("goal_get", "/api/v1/goals/{id}", "goals", Goal, verified_on=WRITES_VERIFIED_ON)
+EVENTS_LIST: Endpoint[Any] = _ep(
+    "events_list",
+    "/api/v1/events",
+    "schedules",
+    returns="json",
+    status="experimental",
+    note="HTTP 200 on 2026-12-17, only an empty list seen; items likely look like POST /api/v1/events",
+)
+NOTES_LIST: Endpoint[Any] = _ep(
+    "notes_list",
+    "/api/v1/notes",
+    "schedules",
+    returns="json",
+    status="experimental",
+    note="HTTP 200 on 2026-12-17, only an empty list seen; notes are written via /api/v1/scheduled_notes",
+)
+MILESTONES_LIST: Endpoint[Any] = _ep(
+    "milestones_list",
+    "/api/v1/milestones",
+    "goals",
+    returns="json",
+    status="experimental",
+    note="HTTP 200 on 2026-12-17 but only an empty list was seen",
+)
+WIDGETS_LIST: Endpoint[Any] = _ep(
+    "widgets_list",
+    "/api/v1/widgets",
+    "activities",
+    returns="json",
+    status="experimental",
+    note="logbook/slider widget templates (ids needed to attach a logbook to a workout)",
+)
 
 # --- writes (each one was sent live on a throwaway object and cleaned up afterwards) ----------------
 ACTIVITY_CREATE = _w(
@@ -298,6 +336,18 @@ EVENT_CREATE: Endpoint[Any] = _w(
 )
 EVENT_UPDATE: Endpoint[Any] = _w("event_update", "PATCH", "/api/v1/events/{id}", "schedules")
 EVENT_DELETE = _del("event_delete", "/api/v1/events/{id}", "schedules")
+GOAL_CREATE = _w(
+    "goal_create",
+    "POST",
+    "/api/v1/goals",
+    "goals",
+    Goal,
+    note="title, details, style and status are required (422 otherwise); status: in_progress or complete",
+)
+GOAL_UPDATE: Endpoint[Any] = _w(
+    "goal_update", "PATCH", "/api/v1/goals/{id}", "goals", note="an unknown status answers 500, not 422"
+)
+GOAL_DELETE = _del("goal_delete", "/api/v1/goals/{id}", "goals")
 
 ENDPOINTS: tuple[Endpoint[Any], ...] = (
     SIGNIN,
@@ -349,4 +399,13 @@ ENDPOINTS: tuple[Endpoint[Any], ...] = (
     EVENT_CREATE,
     EVENT_UPDATE,
     EVENT_DELETE,
+    GOALS_LIST,
+    GOAL_GET,
+    EVENTS_LIST,
+    NOTES_LIST,
+    MILESTONES_LIST,
+    WIDGETS_LIST,
+    GOAL_CREATE,
+    GOAL_UPDATE,
+    GOAL_DELETE,
 )

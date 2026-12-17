@@ -748,6 +748,63 @@ Response (sanitized):
 
 _Response body was not captured (truncated in the capture)._
 
+## `GET /api/v1/widgets`
+
+- Client: `Sequence.activities` (registry name `widgets_list`)
+- Status: **experimental**
+- Returns: plain JSON
+- Note: logbook/slider widget templates (ids needed to attach a logbook to a workout)
+
+Response (sanitized):
+```json
+{
+ "logbook": [
+  {
+   "id": "5e9d0b61-aaa2-7a88-d733-df81129b734e",
+   "type": "logbook",
+   "content": {
+    "id": "5e9d0b61-aaa2-7a88-d733-df81129b734e",
+    "name": "text",
+    "grade_scale": "font",
+    "entry_flag_types": [
+     {
+      "name": "text",
+      "show": true
+     },
+     {
+      "name": "text",
+      "show": false
+     }
+    ],
+    "route": false
+   }
+  },
+  {
+   "id": "ee62e371-2a94-52e0-d6c9-fb79488c5d78",
+   "type": "logbook",
+   "content": {
+    "id": "ee62e371-2a94-52e0-d6c9-fb79488c5d78",
+    "name": "text",
+    "grade_scale": "font",
+    "entry_flag_types": [
+     {
+      "name": "text",
+      "show": true
+     },
+     {
+      "name": "text",
+      "show": false
+     }
+    ],
+    "route": false
+   }
+  }
+ ],
+ "measure": [
+  {
+... (55 more lines)
+```
+
 ## `GET /api/v1/categories`
 
 - Client: `Sequence.categories` (registry name `categories_list`)
@@ -1017,6 +1074,177 @@ Response (sanitized):
 }
 ```
 
+## `GET /api/v1/goals`
+
+- Client: `Sequence.goals` (registry name `goals_list`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: list[GoalSummary]
+
+Response (sanitized):
+```json
+[
+ {
+  "id": "7626331a-6ac7-db6e-8a98-46d4ea9ff52f",
+  "title": "text",
+  "style": "short_term",
+  "status": "in_progress",
+  "project": false
+ }
+]
+```
+
+## `POST /api/v1/goals`
+
+- Client: `Sequence.goals` (registry name `goal_create`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: Goal
+- Note: title, details, style and status are required (422 otherwise); status: in_progress or complete
+
+Request body:
+```json
+{
+ "goal": {
+  "title": "text",
+  "details": "text",
+  "style": "short_term",
+  "status": "in_progress"
+ }
+}
+```
+
+Response (sanitized):
+```json
+{
+ "id": "937093b8-7863-dc8e-8d12-f2bfe512e886",
+ "title": "text",
+ "details": "text",
+ "style": "short_term",
+ "status": "in_progress",
+ "notes": null,
+ "start_date": null,
+ "end_date": null,
+ "final_date": null,
+ "scheduled_activities": [],
+ "scheduled_notes": [],
+ "activities": [],
+ "logbook": {},
+ "statistics": {
+  "entries": {
+   "dates": [],
+   "num_sessions": 0,
+   "num_sessions_past_month": 0,
+   "num_work": 0,
+   "num_attempts": 0,
+   "num_total_attempts": 0
+  }
+ },
+ "project": false
+}
+```
+
+## `GET /api/v1/goals/{id}`
+
+- Client: `Sequence.goals` (registry name `goal_get`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: Goal
+
+Response (sanitized):
+```json
+{
+ "id": "7626331a-6ac7-db6e-8a98-46d4ea9ff52f",
+ "title": "text",
+ "details": "text",
+ "style": "short_term",
+ "status": "in_progress",
+ "notes": null,
+ "start_date": null,
+ "end_date": null,
+ "final_date": null,
+ "scheduled_activities": [],
+ "scheduled_notes": [],
+ "activities": [],
+ "logbook": {},
+ "statistics": {
+  "entries": {
+   "dates": [],
+   "num_sessions": 0,
+   "num_sessions_past_month": 0,
+   "num_work": 0,
+   "num_attempts": 0,
+   "num_total_attempts": 0
+  }
+ },
+ "project": false
+}
+```
+
+## `PATCH /api/v1/goals/{id}`
+
+- Client: `Sequence.goals` (registry name `goal_update`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+- Note: an unknown status answers 500, not 422
+
+Request body:
+```json
+{
+ "goal": {
+  "title": "text",
+  "status": "complete"
+ }
+}
+```
+
+Response (sanitized):
+```json
+{
+ "status": "complete",
+ "title": "text",
+ "id": "937093b8-7863-dc8e-8d12-f2bfe512e886",
+ "details": "text",
+ "style": "short_term",
+ "notes": null,
+ "start_date": null,
+ "end_date": null,
+ "final_date": null,
+ "scheduled_activities": [],
+ "scheduled_notes": [],
+ "activities": [],
+ "logbook": {},
+ "statistics": {
+  "entries": {
+   "dates": [],
+   "num_sessions": 0,
+   "num_sessions_past_month": 0,
+   "num_work": 0,
+   "num_attempts": 0,
+   "num_total_attempts": 0
+  }
+ },
+ "project": false
+}
+```
+
+## `DELETE /api/v1/goals/{id}`
+
+- Client: `Sequence.goals` (registry name `goal_delete`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+
+_Response body was not captured (truncated in the capture)._
+
+## `GET /api/v1/milestones`
+
+- Client: `Sequence.goals` (registry name `milestones_list`)
+- Status: **experimental**
+- Returns: plain JSON
+- Note: HTTP 200 on 2026-12-17 but only an empty list was seen
+
+Response (sanitized):
+```json
+[]
+```
+
 ## `GET /api/v1/metrics/activity_all_time`
 
 - Client: `Sequence.metrics` (registry name `metrics_activity_all_time`)
@@ -1127,6 +1355,18 @@ Response (sanitized):
 }
 ```
 
+## `GET /api/v1/events`
+
+- Client: `Sequence.schedules` (registry name `events_list`)
+- Status: **experimental**
+- Returns: plain JSON
+- Note: HTTP 200 on 2026-12-17, only an empty list seen; items likely look like POST /api/v1/events
+
+Response (sanitized):
+```json
+[]
+```
+
 ## `PATCH /api/v1/events/{id}`
 
 - Client: `Sequence.schedules` (registry name `event_update`)
@@ -1172,6 +1412,18 @@ Response (sanitized):
 - Returns: plain JSON
 
 _Response body was not captured (truncated in the capture)._
+
+## `GET /api/v1/notes`
+
+- Client: `Sequence.schedules` (registry name `notes_list`)
+- Status: **experimental**
+- Returns: plain JSON
+- Note: HTTP 200 on 2026-12-17, only an empty list seen; notes are written via /api/v1/scheduled_notes
+
+Response (sanitized):
+```json
+[]
+```
 
 ## `POST /api/v1/scheduled_activities/new_calendar`
 

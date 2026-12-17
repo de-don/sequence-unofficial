@@ -1,0 +1,39 @@
+{
+ "method": "PATCH",
+ "path": "/api/v1/goals/{id}",
+ "status": 200,
+ "query": "",
+ "request": {
+  "goal": {
+   "title": "text",
+   "status": "complete"
+  }
+ },
+ "response": {
+  "status": "complete",
+  "title": "text",
+  "id": "937093b8-7863-dc8e-8d12-f2bfe512e886",
+  "details": "text",
+  "style": "short_term",
+  "notes": null,
+  "start_date": null,
+  "end_date": null,
+  "final_date": null,
+  "scheduled_activities": [],
+  "scheduled_notes": [],
+  "activities": [],
+  "logbook": {},
+  "statistics": {
+   "entries": {
+    "dates": [],
+    "num_sessions": 0,
+    "num_sessions_past_month": 0,
+    "num_work": 0,
+    "num_attempts": 0,
+    "num_total_attempts": 0
+   }
+  },
+  "project": false
+ },
+ "note": ""
+}

@@ -183,3 +183,24 @@ def test_note_and_event_bodies(mock: respx.MockRouter, make_client: Any) -> None
         }
     }
     assert json.loads(sent(e)[0].content)["event"]["event_type"] == "competition"
+
+
+def test_goal_helpers_and_reads(mock: respx.MockRouter, make_client: Any, tmp_path: Path) -> None:
+    mock.post("/signin").mock(return_value=signin_response())
+    created = mock.post("/api/v1/goals").mock(
+        return_value=httpx.Response(201, json={"id": "g1", "title": "Send it"})
+    )
+    mock.get("/api/v1/goals/g1").mock(return_value=httpx.Response(200, json={"id": "g1", "title": "Send it"}))
+    gone = mock.delete("/api/v1/goals/g1").mock(return_value=httpx.Response(204))
+    mock.get("/api/v1/goals").mock(
+        return_value=httpx.Response(200, json=[{"id": "g1", "title": "Send it", "status": "in_progress"}])
+    )
+    client: Sequence = make_client(allow_writes=True, backup_dir=tmp_path / "bk")
+    assert [g.title for g in client.goals.list()] == ["Send it"]
+    goal = client.goals.create("Send it", "<p>x</p>", style="project")
+    assert goal.id == "g1"
+    assert json.loads(sent(created)[0].content) == {
+        "goal": {"title": "Send it", "details": "<p>x</p>", "style": "project", "status": "in_progress"}
+    }
+    client.goals.delete("g1", confirm="g1")
+    assert gone.called and len(list((tmp_path / "bk").glob("*goal_delete-g1.json"))) == 1

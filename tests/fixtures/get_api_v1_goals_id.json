@@ -1,0 +1,34 @@
+{
+ "method": "GET",
+ "path": "/api/v1/goals/{id}",
+ "status": 200,
+ "query": "",
+ "request": null,
+ "response": {
+  "id": "7626331a-6ac7-db6e-8a98-46d4ea9ff52f",
+  "title": "text",
+  "details": "text",
+  "style": "short_term",
+  "status": "in_progress",
+  "notes": null,
+  "start_date": null,
+  "end_date": null,
+  "final_date": null,
+  "scheduled_activities": [],
+  "scheduled_notes": [],
+  "activities": [],
+  "logbook": {},
+  "statistics": {
+   "entries": {
+    "dates": [],
+    "num_sessions": 0,
+    "num_sessions_past_month": 0,
+    "num_work": 0,
+    "num_attempts": 0,
+    "num_total_attempts": 0
+   }
+  },
+  "project": false
+ },
+ "note": ""
+}

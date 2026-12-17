@@ -1,0 +1,17 @@
+{
+ "method": "GET",
+ "path": "/api/v1/goals",
+ "status": 200,
+ "query": "",
+ "request": null,
+ "response": [
+  {
+   "id": "7626331a-6ac7-db6e-8a98-46d4ea9ff52f",
+   "title": "text",
+   "style": "short_term",
+   "status": "in_progress",
+   "project": false
+  }
+ ],
+ "note": ""
+}
