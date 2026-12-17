@@ -29,8 +29,10 @@ HEADER = f"""# API reference (reverse-engineered)
 - **experimental**: only partly observed (see the note); a warning is logged when the endpoint is called.
 - All requests send `Accept: application/json`. Login: `POST /signin` with `{{"email", "password"}}` returns
   `{{"user": {{...}}, "csrf": "..."}}` and sets a session cookie.
-- **Unverified:** the header that must carry the CSRF token on writes (the client defaults to `X-CSRF-Token`,
-  configurable). **No write endpoint has been captured yet**, so none is implemented.
+- Writes carry the CSRF token from the login answer in the `X-CSRF-TOKEN` header (verified live on 2026-12-17;
+  the client sends it as `X-CSRF-Token`, header names are case-insensitive). Every write below was sent live
+  on a throwaway object and cleaned up afterwards. Write bodies wrap the fields under a root key
+  (`{{"activity": {{...}}}}`).
 - Numbers often arrive as strings (`"5.0"`); durations are milliseconds. Planner dates are local dates.
 """
 
@@ -79,9 +81,8 @@ def render() -> str:
     samples = {f"{s['method']} {s['path']}": s for s in raw}
     parts = [
         HEADER,
-        "## Write endpoints",
-        "",
-        "None captured yet. See the roadmap in `docs/decisions.md`.",
+        "Deletes are destructive: the client refuses them without `confirm=<id>` and writes a copy of the",
+        "object to the backup directory first. Sections marked `writes` below are the ones that change data.",
         "",
     ]
     for ep in sorted(ENDPOINTS, key=lambda e: (e.resource, e.path)):

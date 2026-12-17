@@ -34,6 +34,7 @@ M = TypeVar("M", bound=SequenceModel)
 Status = Literal["verified", "experimental"]
 Returns = Literal["one", "list", "json"]
 VERIFIED_ON = "2026-11-25"  # date of the capture the samples come from
+WRITES_VERIFIED_ON = "2026-12-17"  # live round trip of every write on a throwaway workout/test
 
 
 @dataclass(frozen=True)
@@ -86,6 +87,19 @@ class Endpoint(Generic[M]):
 
 def _ep(name: str, path: str, resource: str, model: type[M] | None = None, **kw: Any) -> Endpoint[M]:
     return Endpoint(name, "GET", path, resource, model, **kw)
+
+
+def _w(
+    name: str, method: str, path: str, resource: str, model: type[M] | None = None, **kw: Any
+) -> Endpoint[M]:
+    """A write endpoint (captured and live round-tripped on a throwaway object on 2026-12-17)."""
+    kw.setdefault("returns", "one" if model else "json")
+    kw.setdefault("verified_on", WRITES_VERIFIED_ON)
+    return Endpoint(name, method, path, resource, model, **kw)
+
+
+def _del(name: str, path: str, resource: str, **kw: Any) -> Endpoint[Any]:
+    return _w(name, "DELETE", path, resource, destructive=True, confirm_param="id", **kw)
 
 
 SIGNIN = Endpoint("signin", "POST", "/signin", "account", SignIn, auth=True)
@@ -174,6 +188,91 @@ METRICS_ACTIVITY_MAGIC_NUMBER = _ep(
     note="observed live on 2026-11-25; 2-item sample, field meanings inferred from their names",
 )
 
+# --- writes (each one was sent live on a throwaway object and cleaned up afterwards) ----------------
+ACTIVITY_CREATE = _w(
+    "activity_create",
+    "POST",
+    "/api/v1/activities",
+    "activities",
+    Activity,
+    note="body {activity: {name, description, category_id, details, duration (ms), outdoor, "
+    "exercises: [{exercise_library_item_id, position, rest_seconds, sets: [...]}], widgets}}",
+)
+ACTIVITY_UPDATE: Endpoint[Any] = _w(
+    "activity_update",
+    "PATCH",
+    "/api/v1/activities/{id}",
+    "activities",
+    note="metadata only: sending `exercises` here answers 500; edit exercises and sets with "
+    "their own endpoints. The answer is a partial object",
+)
+ACTIVITY_DELETE = _del("activity_delete", "/api/v1/activities/{id}", "activities")
+ACTIVITY_EXERCISE_CREATE: Endpoint[Any] = _w(
+    "activity_exercise_create", "POST", "/api/v1/activity_exercises", "activities"
+)
+ACTIVITY_EXERCISE_UPDATE: Endpoint[Any] = _w(
+    "activity_exercise_update",
+    "PATCH",
+    "/api/v1/activity_exercises/{id}",
+    "activities",
+    note="positions are not shifted by the server: renumber the others yourself",
+)
+ACTIVITY_EXERCISE_DELETE = _del("activity_exercise_delete", "/api/v1/activity_exercises/{id}", "activities")
+ACTIVITY_SET_CREATE: Endpoint[Any] = _w(
+    "activity_set_create", "POST", "/api/v1/activity_exercise_sets", "activities"
+)
+ACTIVITY_SET_UPDATE: Endpoint[Any] = _w(
+    "activity_set_update", "PATCH", "/api/v1/activity_exercise_sets/{id}", "activities"
+)
+ACTIVITY_SET_DELETE = _del("activity_set_delete", "/api/v1/activity_exercise_sets/{id}", "activities")
+SCHEDULE_CREATE: Endpoint[Any] = _w(
+    "schedule_create", "POST", "/api/v1/scheduled_activities/new_calendar", "schedules"
+)
+SCHEDULE_UPDATE: Endpoint[Any] = _w(
+    "schedule_update",
+    "PATCH",
+    "/api/v1/scheduled_activities/{id}",
+    "schedules",
+    note="answers 204 with no body",
+)
+SCHEDULE_DELETE = _del("schedule_delete", "/api/v1/scheduled_activities/{id}", "schedules")
+EXERCISE_CREATE: Endpoint[Any] = _w("exercise_create", "POST", "/api/v1/exercise_library_items", "exercises")
+EXERCISE_UPDATE: Endpoint[Any] = _w(
+    "exercise_update", "PATCH", "/api/v1/exercise_library_items/{id}", "exercises"
+)
+EXERCISE_DELETE = _del("exercise_delete", "/api/v1/exercise_library_items/{id}", "exercises")
+TEST_TEMPLATE_CREATE: Endpoint[Any] = _w(
+    "test_template_create", "POST", "/api/v1/custom_test_templates", "tests"
+)
+TEST_TEMPLATE_UPDATE: Endpoint[Any] = _w(
+    "test_template_update",
+    "PATCH",
+    "/api/v1/custom_test_templates/{id}",
+    "tests",
+    note="field type and unit lock after the first result (UI rule; not checked here)",
+)
+TEST_TEMPLATE_DELETE = _del("test_template_delete", "/api/v1/custom_test_templates/{id}", "tests")
+TEST_RESULT_CREATE: Endpoint[Any] = _w(
+    "test_result_create",
+    "POST",
+    "/api/v1/custom_test_results",
+    "tests",
+    note="also creates a scheduled test entry for that day (scheduled_custom_test_id in the answer)",
+)
+TEST_RESULT_UPDATE: Endpoint[Any] = _w(
+    "test_result_update", "PATCH", "/api/v1/custom_test_results/{id}", "tests"
+)
+TEST_RESULT_DELETE = _del(
+    "test_result_delete",
+    "/api/v1/custom_test_results/{id}",
+    "tests",
+    note="the scheduled test entry the result created stays: delete it separately",
+)
+TEST_SCHEDULE_CREATE: Endpoint[Any] = _w(
+    "test_schedule_create", "POST", "/api/v1/scheduled_custom_tests", "tests"
+)
+TEST_SCHEDULE_DELETE = _del("test_schedule_delete", "/api/v1/scheduled_custom_tests/{id}", "tests")
+
 ENDPOINTS: tuple[Endpoint[Any], ...] = (
     SIGNIN,
     ACCOUNT_STATUS,
@@ -194,4 +293,27 @@ ENDPOINTS: tuple[Endpoint[Any], ...] = (
     METRICS_ACTIVITY_ALL_TIME,
     METRICS_ACTIVITY_LIST,
     METRICS_ACTIVITY_MAGIC_NUMBER,
+    ACTIVITY_CREATE,
+    ACTIVITY_UPDATE,
+    ACTIVITY_DELETE,
+    ACTIVITY_EXERCISE_CREATE,
+    ACTIVITY_EXERCISE_UPDATE,
+    ACTIVITY_EXERCISE_DELETE,
+    ACTIVITY_SET_CREATE,
+    ACTIVITY_SET_UPDATE,
+    ACTIVITY_SET_DELETE,
+    SCHEDULE_CREATE,
+    SCHEDULE_UPDATE,
+    SCHEDULE_DELETE,
+    EXERCISE_CREATE,
+    EXERCISE_UPDATE,
+    EXERCISE_DELETE,
+    TEST_TEMPLATE_CREATE,
+    TEST_TEMPLATE_UPDATE,
+    TEST_TEMPLATE_DELETE,
+    TEST_RESULT_CREATE,
+    TEST_RESULT_UPDATE,
+    TEST_RESULT_DELETE,
+    TEST_SCHEDULE_CREATE,
+    TEST_SCHEDULE_DELETE,
 )

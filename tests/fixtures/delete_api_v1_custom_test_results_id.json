@@ -1,0 +1,9 @@
+{
+ "method": "DELETE",
+ "path": "/api/v1/custom_test_results/{id}",
+ "status": 204,
+ "query": "",
+ "request": null,
+ "response": null,
+ "note": "delete test result"
+}

@@ -210,8 +210,11 @@ def test_logout_removes_session_file(
     assert not session_path.exists()
 
 
-def test_registry_has_no_write_endpoints() -> None:
-    assert not any(e.is_write for e in ep.ENDPOINTS)
+def test_every_delete_is_destructive_and_confirmed_by_its_id() -> None:
+    deletes = [e for e in ep.ENDPOINTS if e.method == "DELETE"]
+    assert deletes
+    assert all(e.destructive and e.confirm_param == "id" for e in deletes)
+    assert not any(e.destructive for e in ep.ENDPOINTS if e.method != "DELETE")
 
 
 def test_macos_security_tool_is_tried_before_keyring(monkeypatch: pytest.MonkeyPatch) -> None:

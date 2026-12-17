@@ -49,8 +49,8 @@ def test_sample_parses_without_unknown_fields(
     kwargs: dict[str, Any] = {"path_params": {"id": "1111"}} if "{id}" in ep.path else {}
     if fx["query"]:
         kwargs["params"] = dict(p.split("=", 1) for p in fx["query"].split("&"))
-    if ep.method == "POST":
-        pytest.skip("login is covered in test_auth.py")
+    if ep.method != "GET":
+        pytest.skip("writes are covered by test_writes.py, login by test_auth.py")
     result = client.request(ep, **kwargs)
 
     assert route.called
@@ -83,4 +83,5 @@ def test_registry_is_consistent() -> None:
             assert e.note, f"{e.name}: experimental endpoints must say why"
         if e.returns != "json":
             assert e.model is not None
-        assert not e.is_write, "no write endpoints exist yet"
+        if e.is_write:
+            assert e.status == "verified" and e.verified_on
