@@ -1629,6 +1629,15 @@
   "note": "live read-only run 2026-11-25"
  },
  {
+  "method": "GET",
+  "path": "/api/v1/events",
+  "status": 200,
+  "query": "",
+  "request": null,
+  "response": [],
+  "note": ""
+ },
+ {
   "method": "POST",
   "path": "/api/v1/events",
   "status": 201,
@@ -1882,6 +1891,146 @@
  },
  {
   "method": "GET",
+  "path": "/api/v1/goals",
+  "status": 200,
+  "query": "",
+  "request": null,
+  "response": [
+   {
+    "id": "7626331a-6ac7-db6e-8a98-46d4ea9ff52f",
+    "title": "text",
+    "style": "short_term",
+    "status": "in_progress",
+    "project": false
+   }
+  ],
+  "note": ""
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/goals",
+  "status": 201,
+  "query": "",
+  "request": {
+   "goal": {
+    "title": "text",
+    "details": "text",
+    "style": "short_term",
+    "status": "in_progress"
+   }
+  },
+  "response": {
+   "id": "937093b8-7863-dc8e-8d12-f2bfe512e886",
+   "title": "text",
+   "details": "text",
+   "style": "short_term",
+   "status": "in_progress",
+   "notes": null,
+   "start_date": null,
+   "end_date": null,
+   "final_date": null,
+   "scheduled_activities": [],
+   "scheduled_notes": [],
+   "activities": [],
+   "logbook": {},
+   "statistics": {
+    "entries": {
+     "dates": [],
+     "num_sessions": 0,
+     "num_sessions_past_month": 0,
+     "num_work": 0,
+     "num_attempts": 0,
+     "num_total_attempts": 0
+    }
+   },
+   "project": false
+  },
+  "note": ""
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/goals/{id}",
+  "status": 204,
+  "query": "",
+  "request": null,
+  "response": null,
+  "note": ""
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/goals/{id}",
+  "status": 200,
+  "query": "",
+  "request": null,
+  "response": {
+   "id": "7626331a-6ac7-db6e-8a98-46d4ea9ff52f",
+   "title": "text",
+   "details": "text",
+   "style": "short_term",
+   "status": "in_progress",
+   "notes": null,
+   "start_date": null,
+   "end_date": null,
+   "final_date": null,
+   "scheduled_activities": [],
+   "scheduled_notes": [],
+   "activities": [],
+   "logbook": {},
+   "statistics": {
+    "entries": {
+     "dates": [],
+     "num_sessions": 0,
+     "num_sessions_past_month": 0,
+     "num_work": 0,
+     "num_attempts": 0,
+     "num_total_attempts": 0
+    }
+   },
+   "project": false
+  },
+  "note": ""
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/goals/{id}",
+  "status": 200,
+  "query": "",
+  "request": {
+   "goal": {
+    "title": "text",
+    "status": "complete"
+   }
+  },
+  "response": {
+   "status": "complete",
+   "title": "text",
+   "id": "937093b8-7863-dc8e-8d12-f2bfe512e886",
+   "details": "text",
+   "style": "short_term",
+   "notes": null,
+   "start_date": null,
+   "end_date": null,
+   "final_date": null,
+   "scheduled_activities": [],
+   "scheduled_notes": [],
+   "activities": [],
+   "logbook": {},
+   "statistics": {
+    "entries": {
+     "dates": [],
+     "num_sessions": 0,
+     "num_sessions_past_month": 0,
+     "num_work": 0,
+     "num_attempts": 0,
+     "num_total_attempts": 0
+    }
+   },
+   "project": false
+  },
+  "note": ""
+ },
+ {
+  "method": "GET",
   "path": "/api/v1/metrics/activity_all_time",
   "status": 200,
   "query": "activity_id=bd64857f-eb25-f961-8283-e044bb93d67e",
@@ -1927,6 +2076,24 @@
    }
   ],
   "note": "workout detail"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/milestones",
+  "status": 200,
+  "query": "",
+  "request": null,
+  "response": [],
+  "note": ""
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/notes",
+  "status": 200,
+  "query": "",
+  "request": null,
+  "response": [],
+  "note": ""
  },
  {
   "method": "POST",
@@ -2163,6 +2330,114 @@
    "auto_sync_due": false
   },
   "note": "planner"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/widgets",
+  "status": 200,
+  "query": "",
+  "request": null,
+  "response": {
+   "logbook": [
+    {
+     "id": "5e9d0b61-aaa2-7a88-d733-df81129b734e",
+     "type": "logbook",
+     "content": {
+      "id": "5e9d0b61-aaa2-7a88-d733-df81129b734e",
+      "name": "text",
+      "grade_scale": "font",
+      "entry_flag_types": [
+       {
+        "name": "text",
+        "show": true
+       },
+       {
+        "name": "text",
+        "show": false
+       }
+      ],
+      "route": false
+     }
+    },
+    {
+     "id": "ee62e371-2a94-52e0-d6c9-fb79488c5d78",
+     "type": "logbook",
+     "content": {
+      "id": "ee62e371-2a94-52e0-d6c9-fb79488c5d78",
+      "name": "text",
+      "grade_scale": "font",
+      "entry_flag_types": [
+       {
+        "name": "text",
+        "show": true
+       },
+       {
+        "name": "text",
+        "show": false
+       }
+      ],
+      "route": false
+     }
+    }
+   ],
+   "measure": [
+    {
+     "id": "e8302e53-4229-c80d-ba0c-cafdf6514d59",
+     "type": "measure",
+     "content": {
+      "id": "e8302e53-4229-c80d-ba0c-cafdf6514d59",
+      "name": "text",
+      "units": "kg",
+      "units_2": null,
+      "units_3": null,
+      "default_value": null,
+      "default_value_2": null,
+      "default_value_3": null,
+      "smart_default": true,
+      "archived": false,
+      "dimensions": 1
+     }
+    },
+    {
+     "id": "70d261f1-7a26-8509-e0c6-e48122057cee",
+     "type": "measure",
+     "content": {
+      "id": "70d261f1-7a26-8509-e0c6-e48122057cee",
+      "name": "text",
+      "units": "kg",
+      "units_2": null,
+      "units_3": null,
+      "default_value": null,
+      "default_value_2": null,
+      "default_value_3": null,
+      "smart_default": true,
+      "archived": false,
+      "dimensions": 1
+     }
+    }
+   ],
+   "select": [],
+   "slider": [
+    {
+     "id": "661afa9d-8eef-b286-0754-38f00d4be15d",
+     "type": "slider",
+     "content": {
+      "id": "661afa9d-8eef-b286-0754-38f00d4be15d",
+      "name": "felt"
+     }
+    },
+    {
+     "id": "3144c6c0-0178-e00c-ffe0-3b963e8846b0",
+     "type": "slider",
+     "content": {
+      "id": "3144c6c0-0178-e00c-ffe0-3b963e8846b0",
+      "name": "motivated"
+     }
+    }
+   ],
+   "total": 13
+  },
+  "note": ""
  },
  {
   "method": "POST",

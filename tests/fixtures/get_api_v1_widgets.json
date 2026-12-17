@@ -1,0 +1,108 @@
+{
+ "method": "GET",
+ "path": "/api/v1/widgets",
+ "status": 200,
+ "query": "",
+ "request": null,
+ "response": {
+  "logbook": [
+   {
+    "id": "5e9d0b61-aaa2-7a88-d733-df81129b734e",
+    "type": "logbook",
+    "content": {
+     "id": "5e9d0b61-aaa2-7a88-d733-df81129b734e",
+     "name": "text",
+     "grade_scale": "font",
+     "entry_flag_types": [
+      {
+       "name": "text",
+       "show": true
+      },
+      {
+       "name": "text",
+       "show": false
+      }
+     ],
+     "route": false
+    }
+   },
+   {
+    "id": "ee62e371-2a94-52e0-d6c9-fb79488c5d78",
+    "type": "logbook",
+    "content": {
+     "id": "ee62e371-2a94-52e0-d6c9-fb79488c5d78",
+     "name": "text",
+     "grade_scale": "font",
+     "entry_flag_types": [
+      {
+       "name": "text",
+       "show": true
+      },
+      {
+       "name": "text",
+       "show": false
+      }
+     ],
+     "route": false
+    }
+   }
+  ],
+  "measure": [
+   {
+    "id": "e8302e53-4229-c80d-ba0c-cafdf6514d59",
+    "type": "measure",
+    "content": {
+     "id": "e8302e53-4229-c80d-ba0c-cafdf6514d59",
+     "name": "text",
+     "units": "kg",
+     "units_2": null,
+     "units_3": null,
+     "default_value": null,
+     "default_value_2": null,
+     "default_value_3": null,
+     "smart_default": true,
+     "archived": false,
+     "dimensions": 1
+    }
+   },
+   {
+    "id": "70d261f1-7a26-8509-e0c6-e48122057cee",
+    "type": "measure",
+    "content": {
+     "id": "70d261f1-7a26-8509-e0c6-e48122057cee",
+     "name": "text",
+     "units": "kg",
+     "units_2": null,
+     "units_3": null,
+     "default_value": null,
+     "default_value_2": null,
+     "default_value_3": null,
+     "smart_default": true,
+     "archived": false,
+     "dimensions": 1
+    }
+   }
+  ],
+  "select": [],
+  "slider": [
+   {
+    "id": "661afa9d-8eef-b286-0754-38f00d4be15d",
+    "type": "slider",
+    "content": {
+     "id": "661afa9d-8eef-b286-0754-38f00d4be15d",
+     "name": "felt"
+    }
+   },
+   {
+    "id": "3144c6c0-0178-e00c-ffe0-3b963e8846b0",
+    "type": "slider",
+    "content": {
+     "id": "3144c6c0-0178-e00c-ffe0-3b963e8846b0",
+     "name": "motivated"
+    }
+   }
+  ],
+  "total": 13
+ },
+ "note": ""
+}

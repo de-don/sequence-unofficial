@@ -3,6 +3,13 @@
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/),
 versioning: [SemVer](https://semver.org/) (0.x: the API may change between minors).
 
+## [0.2.0a3] - 2026-12-17
+
+### Added
+- Goals: `goals.list/get/create/update/delete` (statuses `in_progress` / `complete`; any other value makes the server answer 500), CLI `goals list|add|delete`.
+- Read endpoints, experimental because only empty lists were seen: events, notes, milestones; widgets (logbook/slider templates).
+- Still not covered: phases, daily metrics, "clear planner", plans.
+
 ## [0.2.0a2] - 2026-12-17
 
 ### Added

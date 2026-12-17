@@ -38,7 +38,7 @@ from .errors import (
 )
 from .models import SequenceModel, SignIn
 from .redact import REDACTED, redact_json
-from .resources import Account, Activities, Dashboard, Exercises, Metrics, Schedules, Tests
+from .resources import Account, Activities, Dashboard, Exercises, Goals, Metrics, Schedules, Tests
 from .session_store import SessionStore, default_backup_dir
 
 log = logging.getLogger("sequence_unofficial")
@@ -135,6 +135,7 @@ class Sequence:
         self.account = Account(self)
         self.activities = Activities(self)
         self.exercises = Exercises(self)
+        self.goals = Goals(self)
         self.schedules = Schedules(self)
         self.tests = Tests(self)
         self.dashboard = Dashboard(self)

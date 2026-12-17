@@ -29,6 +29,14 @@ class Schedules(Resource):
         """Planner grid for a month (it may include days of the neighbouring months)."""
         return self.user_month(grid_start(year, month))
 
+    def events(self) -> Any:
+        """Experimental: only an empty list was ever seen."""
+        return self._c.fetch_json(ep.EVENTS_LIST)
+
+    def notes(self) -> Any:
+        """Experimental: only an empty list was ever seen (planner notes are in the planner days)."""
+        return self._c.fetch_json(ep.NOTES_LIST)
+
     # --- writes ---------------------------------------------------------------------------------
     def schedule(self, activity_id: str, on: date) -> Any:
         """Put a workout on a planner day. Returns the scheduled item (its ``id`` is what the others take)."""

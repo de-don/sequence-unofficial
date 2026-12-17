@@ -16,7 +16,7 @@ Unofficial Python client and command-line tool for the [Sequence](https://www.se
 - A CLI (`sequence-unofficial`, short alias `squ`) with `--json` on the data commands (not `login`, `logout`, `raw`; `raw` always prints JSON), and a best-effort JSON export (`export`).
 - Writes (new in 0.2, off by default): create/update/delete workouts, their exercises and sets, schedule workouts
   and tests in the planner, create custom exercises and test templates, add test results. Every write endpoint was
-  sent live on a throwaway object. The CLI is read-only unless you pass the global `--allow-writes` flag (`squ --allow-writes planner schedule <workout-id> 2026-12-30`, also `planner unschedule|note`, `workouts delete`); the library has everything (`Sequence(allow_writes=True)`).
+  sent live on a throwaway object. The CLI is read-only unless you pass the global `--allow-writes` flag (`squ --allow-writes planner schedule <workout-id> 2026-12-30`, also `planner unschedule|note`, `workouts delete`, `goals add|delete`); the library has everything (`Sequence(allow_writes=True)`).
 
 ## Install
 

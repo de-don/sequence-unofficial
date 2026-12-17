@@ -38,7 +38,9 @@ tests = typer.Typer(help="Custom tests.", no_args_is_help=True)
 app.add_typer(workouts, name="workouts")
 app.add_typer(exercises, name="exercises")
 app.add_typer(planner, name="planner")
+goals = typer.Typer(help="Goals.", no_args_is_help=True)
 app.add_typer(tests, name="tests")
+app.add_typer(goals, name="goals")
 
 out = Console()
 err = Console(stderr=True)
@@ -317,6 +319,44 @@ def planner_note(
     with _client() as sq:
         note = sq.schedules.add_note(date.fromisoformat(on), title, f"<p>{text}</p>" if text else "")
     out.print(f"note: {note.get('id')}")
+
+
+@goals.command("list")
+@_guard
+def goals_list(json_out: JsonOpt = False) -> None:
+    """List goals."""
+    with _client() as sq:
+        items = sq.goals.list()
+    if json_out:
+        _json(items)
+        return
+    _table(
+        "Goals",
+        ["id", "title", "style", "status"],
+        [[_s(g.id), _s(g.title), _s(g.style), _s(g.status)] for g in items],
+    )
+
+
+@goals.command("add")
+@_guard
+def goals_add(
+    title: str,
+    details: Annotated[str, typer.Option(help="Plain text; stored as HTML.")] = "-",
+    style: Annotated[str, typer.Option(help="short_term, medium_term, long_term or project.")] = "short_term",
+) -> None:
+    """Create a goal. Needs --allow-writes."""
+    with _client() as sq:
+        goal = sq.goals.create(title, f"<p>{details}</p>", style=style)
+    out.print(f"goal: {goal.id}")
+
+
+@goals.command("delete")
+@_guard
+def goals_delete(goal_id: str, confirm: Annotated[str, typer.Option(help="Repeat the goal id.")]) -> None:
+    """Delete a goal (a copy is saved first). Needs --allow-writes."""
+    with _client() as sq:
+        sq.goals.delete(goal_id, confirm=confirm)
+    out.print(f"deleted {goal_id}")
 
 
 @tests.command("list")

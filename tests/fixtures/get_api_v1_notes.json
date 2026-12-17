@@ -1,0 +1,9 @@
+{
+ "method": "GET",
+ "path": "/api/v1/notes",
+ "status": 200,
+ "query": "",
+ "request": null,
+ "response": [],
+ "note": ""
+}
