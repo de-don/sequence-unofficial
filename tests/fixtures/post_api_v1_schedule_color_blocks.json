@@ -1,0 +1,20 @@
+{
+ "method": "POST",
+ "path": "/api/v1/schedule_color_blocks",
+ "status": 201,
+ "query": "",
+ "request": {
+  "start_date": "2026-12-31",
+  "end_date": "2026-12-31",
+  "colour": "text",
+  "label": "text"
+ },
+ "response": {
+  "id": "d5a94229-9634-0e54-a7a2-1f5c368d3255",
+  "start_date": "2026-12-31",
+  "end_date": "2026-12-31",
+  "colour": "text",
+  "label": "text"
+ },
+ "note": ""
+}

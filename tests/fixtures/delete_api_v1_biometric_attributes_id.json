@@ -1,0 +1,9 @@
+{
+ "method": "DELETE",
+ "path": "/api/v1/biometric_attributes/{id}",
+ "status": 204,
+ "query": "",
+ "request": null,
+ "response": null,
+ "note": ""
+}

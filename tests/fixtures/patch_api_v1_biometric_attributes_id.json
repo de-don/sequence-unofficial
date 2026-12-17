@@ -1,0 +1,19 @@
+{
+ "method": "PATCH",
+ "path": "/api/v1/biometric_attributes/{id}",
+ "status": 200,
+ "query": "",
+ "request": {
+  "name": "text"
+ },
+ "response": {
+  "user_id": "7c3af18a-4e88-538c-06d9-1355e3d50491",
+  "name": "text",
+  "id": "575e34f9-88d2-d78b-919b-a0f72adee33f",
+  "description": "text",
+  "units": "u",
+  "style": "value",
+  "options": {}
+ },
+ "note": ""
+}

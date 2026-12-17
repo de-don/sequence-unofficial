@@ -3,6 +3,20 @@
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/),
 versioning: [SemVer](https://semver.org/) (0.x: the API may change between minors).
 
+## [1.0.0] - 2026-12-17
+
+First stable release: the public API (`Sequence`, its resources, the CLI, the exceptions) now follows SemVer.
+The backend it talks to is undocumented and can change without notice.
+
+### Added
+- Planner phases (`schedules.add_phase/update_phase/delete_phase`).
+- Daily metrics: `metrics.daily_metrics/day/create_daily_metric/update_daily_metric/delete_daily_metric/log/delete_record`.
+- The User-Agent now carries the project URL.
+
+### Changed
+- README: install from PyPI, status and coverage updated; development status `4 - Beta`.
+- Not covered on purpose: clearing the planner, plans/packs (403 on Trial), menstrual-cycle tracker.
+
 ## [0.2.0a3] - 2026-12-17
 
 ### Added

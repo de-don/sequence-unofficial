@@ -225,6 +225,23 @@ WIDGETS_LIST: Endpoint[Any] = _ep(
     status="experimental",
     note="logbook/slider widget templates (ids needed to attach a logbook to a workout)",
 )
+BIOMETRIC_ATTRIBUTES_LIST: Endpoint[Any] = _ep(
+    "biometric_attributes_list",
+    "/api/v1/biometric_attributes",
+    "metrics",
+    returns="json",
+    verified_on=WRITES_VERIFIED_ON,
+    note="the daily metrics you set up (weight, sleep...): id, name, units, style, options",
+)
+BIOMETRICS_DAY: Endpoint[Any] = _ep(
+    "biometrics_day",
+    "/api/v1/biometrics/day",
+    "metrics",
+    returns="json",
+    query=("date",),
+    verified_on=WRITES_VERIFIED_ON,
+    note="one planner day: every daily metric with its records (biometric_record_id, value, notes)",
+)
 
 # --- writes (each one was sent live on a throwaway object and cleaned up afterwards) ----------------
 ACTIVITY_CREATE = _w(
@@ -348,6 +365,43 @@ GOAL_UPDATE: Endpoint[Any] = _w(
     "goal_update", "PATCH", "/api/v1/goals/{id}", "goals", note="an unknown status answers 500, not 422"
 )
 GOAL_DELETE = _del("goal_delete", "/api/v1/goals/{id}", "goals")
+COLOR_BLOCK_CREATE: Endpoint[Any] = _w(
+    "color_block_create",
+    "POST",
+    "/api/v1/schedule_color_blocks",
+    "schedules",
+    note="a planner phase; body NOT wrapped in a root key: {start_date, end_date, colour (#rrggbb), label}. "
+    "The planner days list it under color_blocks with a different id than the one returned here",
+)
+COLOR_BLOCK_UPDATE: Endpoint[Any] = _w(
+    "color_block_update", "PATCH", "/api/v1/schedule_color_blocks/{id}", "schedules", note="unwrapped body"
+)
+COLOR_BLOCK_DELETE = _del("color_block_delete", "/api/v1/schedule_color_blocks/{id}", "schedules")
+BIOMETRIC_ATTRIBUTE_CREATE: Endpoint[Any] = _w(
+    "biometric_attribute_create",
+    "POST",
+    "/api/v1/biometric_attributes",
+    "metrics",
+    note="unwrapped body {name, units, description}",
+)
+BIOMETRIC_ATTRIBUTE_UPDATE: Endpoint[Any] = _w(
+    "biometric_attribute_update",
+    "PATCH",
+    "/api/v1/biometric_attributes/{id}",
+    "metrics",
+    note="unwrapped body",
+)
+BIOMETRIC_ATTRIBUTE_DELETE = _del(
+    "biometric_attribute_delete", "/api/v1/biometric_attributes/{id}", "metrics"
+)
+BIOMETRIC_RECORDS_SET: Endpoint[Any] = _w(
+    "biometric_records_set",
+    "PATCH",
+    "/api/v1/biometric_records/many",
+    "metrics",
+    note="body {date, records: [{biometric_attribute_id, value}]}; answers 204; sets the value for that day",
+)
+BIOMETRIC_RECORD_DELETE = _del("biometric_record_delete", "/api/v1/biometric_records/{id}", "metrics")
 
 ENDPOINTS: tuple[Endpoint[Any], ...] = (
     SIGNIN,
@@ -408,4 +462,14 @@ ENDPOINTS: tuple[Endpoint[Any], ...] = (
     GOAL_CREATE,
     GOAL_UPDATE,
     GOAL_DELETE,
+    BIOMETRIC_ATTRIBUTES_LIST,
+    BIOMETRICS_DAY,
+    COLOR_BLOCK_CREATE,
+    COLOR_BLOCK_UPDATE,
+    COLOR_BLOCK_DELETE,
+    BIOMETRIC_ATTRIBUTE_CREATE,
+    BIOMETRIC_ATTRIBUTE_UPDATE,
+    BIOMETRIC_ATTRIBUTE_DELETE,
+    BIOMETRIC_RECORDS_SET,
+    BIOMETRIC_RECORD_DELETE,
 )

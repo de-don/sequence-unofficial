@@ -1245,6 +1245,157 @@ Response (sanitized):
 []
 ```
 
+## `GET /api/v1/biometric_attributes`
+
+- Client: `Sequence.metrics` (registry name `biometric_attributes_list`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+- Note: the daily metrics you set up (weight, sleep...): id, name, units, style, options
+
+Response (sanitized):
+```json
+[
+ {
+  "id": "575e34f9-88d2-d78b-919b-a0f72adee33f",
+  "user_id": "7c3af18a-4e88-538c-06d9-1355e3d50491",
+  "name": "text",
+  "description": "text",
+  "units": "u",
+  "style": "value",
+  "options": {}
+ }
+]
+```
+
+## `POST /api/v1/biometric_attributes`
+
+- Client: `Sequence.metrics` (registry name `biometric_attribute_create`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+- Note: unwrapped body {name, units, description}
+
+Request body:
+```json
+{
+ "name": "text",
+ "units": "u",
+ "description": "text"
+}
+```
+
+Response (sanitized):
+```json
+{
+ "id": "575e34f9-88d2-d78b-919b-a0f72adee33f",
+ "user_id": "7c3af18a-4e88-538c-06d9-1355e3d50491",
+ "name": "text",
+ "description": "text",
+ "units": "u",
+ "style": "value",
+ "options": {}
+}
+```
+
+## `PATCH /api/v1/biometric_attributes/{id}`
+
+- Client: `Sequence.metrics` (registry name `biometric_attribute_update`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+- Note: unwrapped body
+
+Request body:
+```json
+{
+ "name": "text"
+}
+```
+
+Response (sanitized):
+```json
+{
+ "user_id": "7c3af18a-4e88-538c-06d9-1355e3d50491",
+ "name": "text",
+ "id": "575e34f9-88d2-d78b-919b-a0f72adee33f",
+ "description": "text",
+ "units": "u",
+ "style": "value",
+ "options": {}
+}
+```
+
+## `DELETE /api/v1/biometric_attributes/{id}`
+
+- Client: `Sequence.metrics` (registry name `biometric_attribute_delete`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+
+_Response body was not captured (truncated in the capture)._
+
+## `PATCH /api/v1/biometric_records/many`
+
+- Client: `Sequence.metrics` (registry name `biometric_records_set`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+- Note: body {date, records: [{biometric_attribute_id, value}]}; answers 204; sets the value for that day
+
+Request body:
+```json
+{
+ "date": "2026-12-31",
+ "records": [
+  {
+   "biometric_attribute_id": "575e34f9-88d2-d78b-919b-a0f72adee33f",
+   "value": "7.5"
+  }
+ ]
+}
+```
+
+_Response body was not captured (truncated in the capture)._
+
+## `DELETE /api/v1/biometric_records/{id}`
+
+- Client: `Sequence.metrics` (registry name `biometric_record_delete`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+
+_Response body was not captured (truncated in the capture)._
+
+## `GET /api/v1/biometrics/day`
+
+- Client: `Sequence.metrics` (registry name `biometrics_day`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+- Query parameters seen: `date`
+- Note: one planner day: every daily metric with its records (biometric_record_id, value, notes)
+
+Query seen: `date=2026-12-31`
+
+Response (sanitized):
+```json
+{
+ "date": "2026-12-31",
+ "content": [
+  {
+   "biometric_attribute_id": "575e34f9-88d2-d78b-919b-a0f72adee33f",
+   "name": "text",
+   "description": "text",
+   "units": "u",
+   "style": "value",
+   "options": {},
+   "records": [
+    {
+     "biometric_record_id": "c103284c-1fcb-fbd2-5626-9f2abc187efc",
+     "notes": null,
+     "value": "7.5",
+     "value_text": "7.5"
+    }
+   ]
+  }
+ ]
+}
+```
+
 ## `GET /api/v1/metrics/activity_all_time`
 
 - Client: `Sequence.metrics` (registry name `metrics_activity_all_time`)
@@ -1424,6 +1575,67 @@ Response (sanitized):
 ```json
 []
 ```
+
+## `POST /api/v1/schedule_color_blocks`
+
+- Client: `Sequence.schedules` (registry name `color_block_create`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+- Note: a planner phase; body NOT wrapped in a root key: {start_date, end_date, colour (#rrggbb), label}. The planner days list it under color_blocks with a different id than the one returned here
+
+Request body:
+```json
+{
+ "start_date": "2026-12-31",
+ "end_date": "2026-12-31",
+ "colour": "text",
+ "label": "text"
+}
+```
+
+Response (sanitized):
+```json
+{
+ "id": "d5a94229-9634-0e54-a7a2-1f5c368d3255",
+ "start_date": "2026-12-31",
+ "end_date": "2026-12-31",
+ "colour": "text",
+ "label": "text"
+}
+```
+
+## `PATCH /api/v1/schedule_color_blocks/{id}`
+
+- Client: `Sequence.schedules` (registry name `color_block_update`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+- Note: unwrapped body
+
+Request body:
+```json
+{
+ "label": "text"
+}
+```
+
+Response (sanitized):
+```json
+{
+ "label": "text",
+ "id": "d5a94229-9634-0e54-a7a2-1f5c368d3255",
+ "start_date": "2026-12-31",
+ "end_date": "2026-12-31",
+ "colour": "text"
+}
+```
+
+## `DELETE /api/v1/schedule_color_blocks/{id}`
+
+- Client: `Sequence.schedules` (registry name `color_block_delete`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+
+_Response body was not captured (truncated in the capture)._
 
 ## `POST /api/v1/scheduled_activities/new_calendar`
 

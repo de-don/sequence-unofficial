@@ -1,0 +1,17 @@
+{
+ "method": "PATCH",
+ "path": "/api/v1/biometric_records/many",
+ "status": 204,
+ "query": "",
+ "request": {
+  "date": "2026-12-31",
+  "records": [
+   {
+    "biometric_attribute_id": "575e34f9-88d2-d78b-919b-a0f72adee33f",
+    "value": "7.5"
+   }
+  ]
+ },
+ "response": null,
+ "note": ""
+}
