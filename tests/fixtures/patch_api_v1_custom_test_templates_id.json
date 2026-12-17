@@ -1,0 +1,35 @@
+{
+ "method": "PATCH",
+ "path": "/api/v1/custom_test_templates/{id}",
+ "status": 200,
+ "query": "",
+ "request": {
+  "custom_test_template": {
+   "description": "tmp2"
+  }
+ },
+ "response": {
+  "user_id": "7c3af18a-4e88-538c-06d9-1355e3d50491",
+  "description": "tmp2",
+  "fields": [
+   {
+    "key": "f1",
+    "type": "number",
+    "unit": "s",
+    "label": "text",
+    "ordered": false,
+    "headline": false,
+    "position": 0,
+    "required": false,
+    "direction": "higher",
+    "percentage": false
+   }
+  ],
+  "id": "aadbf003-38bd-4c00-03fb-bf4dc551a881",
+  "name": "text",
+  "fields_version": 1,
+  "coaching": false,
+  "source_template_id": null
+ },
+ "note": "update test template"
+}

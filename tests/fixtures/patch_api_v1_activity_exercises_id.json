@@ -1,0 +1,64 @@
+{
+ "method": "PATCH",
+ "path": "/api/v1/activity_exercises/{id}",
+ "status": 200,
+ "query": "",
+ "request": {
+  "activity_exercise": {
+   "rest_seconds": 90,
+   "notes": "n"
+  }
+ },
+ "response": {
+  "rest_seconds": 90,
+  "notes": "n",
+  "exercise_library_item_id": "9f7f9851-7743-9f69-208a-31e8acda5e26",
+  "boardsesh_block": null,
+  "name": "text",
+  "rounds": 1,
+  "side_rest_seconds": 0,
+  "position": 2,
+  "scheduled_activity_id": null,
+  "round_based": false,
+  "id": "0e8521e5-0ad3-293f-419c-6e146849834d",
+  "activity_id": "bbe4af7a-f9d3-9c3d-9d6a-0bfae2eb6906",
+  "category": "duration",
+  "weight_unit": "kg",
+  "distance_unit": "km",
+  "default_rest_between_sets_seconds": 120,
+  "superset_id": null,
+  "boardsesh_block_type": null,
+  "unilateral": false,
+  "force_sensor": false,
+  "exercise_library_item": {
+   "id": "9f7f9851-7743-9f69-208a-31e8acda5e26",
+   "name": "text",
+   "description": "text",
+   "thumbnail_url": "text",
+   "category": "duration",
+   "boardsesh_block_type": null,
+   "unilateral": false,
+   "force_sensor": false,
+   "default_weight_unit": "kg",
+   "default_distance_unit": "km",
+   "user_id": null,
+   "source_exercise_library_item_id": null,
+   "system_key": null,
+   "custom": false,
+   "usage_count": 6,
+   "usage": {
+    "total": 6,
+    "workout_exercises": 6,
+    "workout_alternates": 0,
+    "coaching_workout_exercises": 0,
+    "coaching_workout_alternates": 0
+   },
+   "progression_options": []
+  },
+  "sets": [],
+  "alternates": [],
+  "previous_sets": null,
+  "boardsesh_result": null
+ },
+ "note": "update exercise"
+}

@@ -1,0 +1,19 @@
+{
+ "method": "POST",
+ "path": "/api/v1/scheduled_custom_tests",
+ "status": 201,
+ "query": "",
+ "request": {
+  "custom_test_template_id": "aadbf003-38bd-4c00-03fb-bf4dc551a881",
+  "scheduled_at": "2026-12-30"
+ },
+ "response": {
+  "id": "78d6a922-141e-754e-45a0-607a03b5db34",
+  "custom_test_template_id": "aadbf003-38bd-4c00-03fb-bf4dc551a881",
+  "scheduled_at": "2026-12-30",
+  "state": "scheduled",
+  "custom_test_result_id": null,
+  "template_name": "text"
+ },
+ "note": "schedule test"
+}

@@ -3,6 +3,25 @@
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/),
 versioning: [SemVer](https://semver.org/) (0.x: the API may change between minors).
 
+## [0.2.0a1] - 2026-12-17
+
+### Added
+- **Write endpoints**, each captured and sent live on a throwaway object (then removed): workouts (create, update
+  metadata, delete), exercises and sets inside a workout (add, update, delete), planner (schedule a workout, update
+  its note, unschedule), custom exercises (create, update, delete), test templates (create, update, delete), test
+  results (add, update, delete) and scheduled tests (schedule, unschedule). Resource methods on `activities`,
+  `schedules`, `exercises`, `tests`; samples and fixtures for all of them.
+- **Backup-before-delete**: every delete needs `confirm=<id>` and first writes the object to the backup directory
+  (`Sequence(backup_dir=...)`, `$SEQUENCE_BACKUP_DIR`; 0700/0600). `BackupFailed` stops the delete.
+- `docs/api.md` documents the quirks seen: `PATCH /activities/{id}` is metadata only (a body with `exercises` answers
+  500), the server does not renumber positions, a test result also creates a scheduled test entry that must be deleted
+  separately.
+
+### Changed
+- The CSRF header is confirmed (`X-CSRF-TOKEN`); the unverified warnings are gone.
+- Destructive endpoints without a backup source are still refused (`NotImplementedError`).
+- Still not covered: planner notes, bulk add / clear planner, widgets, plans.
+
 ## [0.1.0a3] - 2026-11-25
 
 ### Changed

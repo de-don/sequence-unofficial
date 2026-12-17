@@ -4,18 +4,19 @@ Unofficial Python client and command-line tool for the [Sequence](https://www.se
 
 > **Unofficial. Not affiliated with, endorsed by, or supported by Sequence.**
 > It talks to the same JSON backend the Sequence web dashboard uses, which is undocumented and can change
-> or break at any time. Status: **v0.1, read-only, alpha.**
+> or break at any time. Status: **v0.2, alpha: reads everything, writes workouts / planner / tests / custom exercises.**
 
 ## What works (v0.1)
 
 - Login with session persistence (cookie + CSRF token, stored with mode 0600, never the password) and automatic re-login
   when the session expires.
-- Typed, read-only access to everything observed so far: account/preferences, workouts (with exercises and sets),
+- Typed, access to everything observed so far: account/preferences, workouts (with exercises and sets),
   categories, exercise library, planner months, custom tests and their progress, dashboard, a few metrics.
   See [docs/api.md](docs/api.md) for every endpoint, whether it is *verified* or *experimental*, and a sample.
 - A CLI (`sequence-unofficial`, short alias `squ`) with `--json` on the data commands (not `login`, `logout`, `raw`; `raw` always prints JSON), and a best-effort JSON export (`export`).
-- Write safety is in place (`allow_writes`, `dry_run`, `confirm=`), but **no write endpoints exist yet** — they have
-  not been captured. The CLI is read-only.
+- Writes (new in 0.2, off by default): create/update/delete workouts, their exercises and sets, schedule workouts
+  and tests in the planner, create custom exercises and test templates, add test results. Every write endpoint was
+  sent live on a throwaway object. The CLI is still read-only; use the library (`Sequence(allow_writes=True)`).
 
 ## Install
 
@@ -66,16 +67,32 @@ with Sequence() as sq:                       # credentials: args -> env -> keyri
 Models are tolerant: unknown fields are kept (`model_extra`), enum-like values are plain strings, numbers sent as
 strings become `Decimal`, and every field except `id` is optional. Personal fields (e-mail, name) are hidden from `repr`.
 
-### Safety model for writes (future)
+### Writes
 
-`Sequence(allow_writes=False)` is the default: any non-GET endpoint raises `WritesDisabled` before anything is sent.
-`client.request(endpoint, ..., dry_run=True)` returns the prepared request (secrets redacted) without sending it.
-Destructive endpoints additionally need `confirm=<the object id>`, and are **refused outright for now**
-(`NotImplementedError`, which is deliberately *not* a `SequenceError`) until backup-before-delete exists. Writes are never retried automatically; if a write times out
-or the gateway answers 502/504 you get `OutcomeUnknown` (it may have been applied: check before trying again).
-`Sequence` always builds its own HTTP client: no custom `httpx.Client` can be injected, so nothing can swap out the
-base URL or the no-redirect rule. (`user_agent=` and `timeout=` are ordinary constructor parameters; the default
-User-Agent identifies this tool as unofficial.)
+```python
+from datetime import date
+from sequence_unofficial import Sequence
+
+with Sequence(allow_writes=True) as sq:
+    w = sq.activities.create("Hangs", "Max hangs, 20 mm", category_id, duration_minutes=30)
+    ex = sq.activities.add_exercise(w.id, max_hang_id, position=1)
+    sq.activities.add_set(ex["id"], 1, weight=8, duration_seconds=10, rest_seconds=180)
+    item = sq.schedules.schedule(w.id, date(2026, 12, 21))
+    sq.activities.delete(w.id, confirm=w.id)   # saves a copy to the backup directory first
+```
+
+- `Sequence(allow_writes=False)` is the default: any non-GET endpoint raises `WritesDisabled` before anything is sent.
+  `client.request(endpoint, ..., dry_run=True)` returns the prepared request (secrets redacted) without sending it.
+- Deletes are destructive: they need `confirm=<the id>`, and the object is written to `$SEQUENCE_BACKUP_DIR`
+  (default `<state dir>/sequence-unofficial/backups`, files 0600) **before** the call; if the backup cannot be written
+  (`BackupFailed`) nothing is deleted. Calling a destructive endpoint without a backup source raises
+  `NotImplementedError` (deliberately not a `SequenceError`).
+- Writes are never retried automatically; if a write times out or the gateway answers 502/504 you get
+  `OutcomeUnknown` (it may have been applied: check before trying again).
+- The API quirks found while capturing are in `docs/api.md` (e.g. `PATCH /activities/{id}` takes metadata only,
+  positions are not renumbered by the server, a test result also creates a scheduled test entry).
+- `Sequence` always builds its own HTTP client: no custom `httpx.Client` can be injected, so nothing can swap out the
+  base URL or the no-redirect rule.
 
 ### Session, retries, throttling
 
@@ -85,8 +102,7 @@ User-Agent identifies this tool as unofficial.)
   server provably refused it before handling it (401 / redirect), never after an ambiguous answer.
 - Only GETs are retried (429, 502/503/504, connection errors; at most 3, exponential backoff with jitter, `Retry-After`
   honoured). At most 2 requests/second by default. The User-Agent says what this is.
-- **Unverified:** the header carrying the CSRF token on writes. The default `X-CSRF-Token` is a guess based on the
-  backend looking like Rails; it is configurable (`Sequence(csrf_header=...)`) and must be confirmed by the first write capture.
+- Writes carry the CSRF token in `X-CSRF-TOKEN` (verified live; header names are case-insensitive).
 - One client per thread is simplest; re-login is serialised by a lock if you share one.
 
 ## Development

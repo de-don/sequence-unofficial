@@ -1,0 +1,23 @@
+{
+ "method": "POST",
+ "path": "/api/v1/scheduled_activities/new_calendar",
+ "status": 201,
+ "query": "",
+ "request": {
+  "activity_id": "bbe4af7a-f9d3-9c3d-9d6a-0bfae2eb6906",
+  "date": "2026-12-30"
+ },
+ "response": {
+  "id": "336f5e73-0176-7bce-c319-9913c11ddd73",
+  "scheduled_at": "2026-12-30",
+  "notes": null,
+  "actual_duration": null,
+  "activity_name": "text",
+  "activity_description": "upd",
+  "category_name": "text",
+  "category_hex_colour": "text",
+  "duration": "600000.0",
+  "scheduled": true
+ },
+ "note": "schedule workout"
+}

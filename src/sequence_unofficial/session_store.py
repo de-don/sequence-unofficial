@@ -28,6 +28,12 @@ def default_session_path() -> Path:
     return Path(override) if override else Path(user_state_dir(APP_NAME)) / "session.json"
 
 
+def default_backup_dir() -> Path:
+    """Where copies of deleted objects go: ``$SEQUENCE_BACKUP_DIR`` or ``<state dir>/backups``."""
+    override = os.environ.get("SEQUENCE_BACKUP_DIR")
+    return Path(override) if override else Path(user_state_dir(APP_NAME)) / "backups"
+
+
 @dataclass
 class StoredSession:
     email: str | None = None  # lowercased; lets us ignore a session that belongs to another account

@@ -81,3 +81,7 @@ class WritesDisabled(SequenceError):
 
 class ConfirmationRequired(SequenceError):
     """A destructive endpoint was called without a matching ``confirm=`` value."""
+
+
+class BackupFailed(SequenceError):
+    """The backup that must precede a destructive call could not be written; nothing was deleted."""

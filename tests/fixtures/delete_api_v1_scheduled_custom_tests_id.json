@@ -1,0 +1,9 @@
+{
+ "method": "DELETE",
+ "path": "/api/v1/scheduled_custom_tests/{id}",
+ "status": 204,
+ "query": "",
+ "request": null,
+ "response": null,
+ "note": "delete scheduled test (auto-created by a result)"
+}

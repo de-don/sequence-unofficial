@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+import contextlib
+import json
 import logging
+import os
 import time
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, TypeVar, cast
 from urllib.parse import quote, urlsplit
@@ -19,11 +23,13 @@ from .auth import Auth, CredentialProvider
 from .endpoints import SIGNIN, Endpoint
 from .errors import (
     AuthError,
+    BackupFailed,
     ConfirmationRequired,
     InvalidArgument,
     NotFound,
     OutcomeUnknown,
     RateLimited,
+    SequenceError,
     ServerError,
     SessionExpired,
     UnexpectedResponse,
@@ -33,7 +39,7 @@ from .errors import (
 from .models import SequenceModel, SignIn
 from .redact import REDACTED, redact_json
 from .resources import Account, Activities, Dashboard, Exercises, Metrics, Schedules, Tests
-from .session_store import SessionStore
+from .session_store import SessionStore, default_backup_dir
 
 log = logging.getLogger("sequence_unofficial")
 DEFAULT_BASE_URL = "https://dashboard.sequence-app.com"
@@ -41,9 +47,10 @@ M = TypeVar("M", bound=SequenceModel)
 _WRAP_KEYS = ("data", "items", "results")
 _SIGN_IN_SEGMENTS = ("sign-in", "signin", "sign_in", "login")  # last path segment: /users/sign_in too
 _ALLOW_UNBACKED_DESTRUCTIVE = False
-"""Fail-closed switch: destructive endpoints are refused until backup-before-delete exists.
+"""Test-only switch: lets a destructive call through without a backup source.
 
-Deliberately not a parameter, an ``Endpoint`` field or public API; only the tests flip it.
+Real callers cannot flip it: a destructive endpoint is refused (``NotImplementedError``) unless the
+caller passes ``backup=`` (the resource wrappers do), which is written to disk before the call.
 """
 
 
@@ -82,8 +89,8 @@ def _body(response: httpx.Response) -> Any:
 class Sequence:
     """Client for one Sequence account. Use one instance per thread (or share it: re-login is locked).
 
-    Writes are off unless ``allow_writes=True``. ``csrf_header`` is **unverified** (no write has been
-    captured yet): ``X-CSRF-Token`` is the common Rails default.
+    Writes are off unless ``allow_writes=True``. The web app sends the CSRF token as ``X-CSRF-TOKEN``
+    (verified live); header names are case-insensitive, so the ``X-CSRF-Token`` default works.
     """
 
     def __init__(
@@ -96,7 +103,8 @@ class Sequence:
         session_path: Path | None = None,
         persist_session: bool = True,
         credential_provider: CredentialProvider | None = None,
-        csrf_header: str = "X-CSRF-Token",
+        csrf_header: str = "X-CSRF-Token",  # the app sends X-CSRF-TOKEN; header names are case-insensitive
+        backup_dir: Path | None = None,
         requests_per_second: float | None = 2.0,
         max_retries: int = 3,
         timeout: float = 30.0,
@@ -105,6 +113,7 @@ class Sequence:
         sleep: Callable[[float], None] = time.sleep,
     ) -> None:
         self.allow_writes = allow_writes
+        self.backup_dir = backup_dir or default_backup_dir()
         self.csrf_header = csrf_header
         self.replay_writes_after_reauth = replay_writes_after_reauth
         self._transport = Transport(
@@ -190,6 +199,7 @@ class Sequence:
         body: Any = None,
         dry_run: bool = False,
         confirm: str | None = None,
+        backup: Callable[[], Any] | None = None,
     ) -> Any:
         """Call a registered endpoint and parse the answer according to ``ep.returns``.
 
@@ -212,19 +222,43 @@ class Sequence:
                     "(use dry_run=True to preview)."
                 )
             if ep.destructive:
-                if not _ALLOW_UNBACKED_DESTRUCTIVE:
+                if backup is None and not _ALLOW_UNBACKED_DESTRUCTIVE:
                     raise NotImplementedError(
-                        f"{ep.name}: destructive calls are refused until backup-before-delete is implemented"
+                        f"{ep.name}: destructive calls need a backup source (backup=...); "
+                        "use the resource methods, which supply one."
                     )
                 expected = str((path_params or {})[ep.confirm_param or ""])
                 if confirm is None or str(confirm) != expected:
                     raise ConfirmationRequired(
                         f"{ep.name} is destructive: pass confirm={expected!r} to proceed."
                     )
+                if backup is not None:
+                    self._write_backup(ep, expected, backup)
         if ep.status == "experimental":
             log.warning("endpoint %s is experimental: %s", ep.name, ep.note or "not fully verified")
         response = self._send(ep, prepared, json_body=body)
         return self._parse(ep, response)
+
+    def _write_backup(self, ep: Endpoint[Any], ident: str, source: Callable[[], Any]) -> Path:
+        """Save what is about to be deleted (0600, in a 0700 directory); no file, no delete."""
+        try:
+            data = source()
+            stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+            safe = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in ident)[:80]
+            path = self.backup_dir / f"{stamp}-{ep.name}-{safe}.json"
+            self.backup_dir.mkdir(parents=True, exist_ok=True)
+            with contextlib.suppress(OSError):
+                self.backup_dir.chmod(0o700)
+            payload = {"endpoint": f"{ep.method} {ep.path}", "id": ident, "taken_at": stamp, "data": data}
+            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                json.dump(payload, fh, ensure_ascii=False, indent=1, default=str)
+        except (OSError, SequenceError) as exc:
+            raise BackupFailed(
+                f"{ep.name}: could not back up {ident!r}; nothing was deleted ({exc})"
+            ) from exc
+        log.info("backup written: %s", path)
+        return path
 
     def _send(self, ep: Endpoint[Any], prepared: PreparedRequest, json_body: Any) -> httpx.Response:
         self.auth.ensure()

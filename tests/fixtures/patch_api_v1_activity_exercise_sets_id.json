@@ -1,0 +1,38 @@
+{
+ "method": "PATCH",
+ "path": "/api/v1/activity_exercise_sets/{id}",
+ "status": 200,
+ "query": "",
+ "request": {
+  "activity_exercise_set": {
+   "duration_seconds": 50
+  }
+ },
+ "response": {
+  "duration_seconds": 50,
+  "progression_option_id": null,
+  "left_progression_option_id": null,
+  "actual_rir": null,
+  "actual_rpe": null,
+  "effort_scale": "rir",
+  "target_rpe": null,
+  "id": "0fb0c259-8eb3-d1fa-c31a-1d002bd2d959",
+  "activity_exercise_id": "0e8521e5-0ad3-293f-419c-6e146849834d",
+  "position": 1,
+  "weight": null,
+  "reps": null,
+  "distance_meters": null,
+  "rest_seconds": 60,
+  "kind": "normal",
+  "completed": false,
+  "cycle_rest_seconds": null,
+  "target_rir": null,
+  "rir_enabled": false,
+  "left_weight": null,
+  "left_reps": null,
+  "left_duration_seconds": null,
+  "target_force_pct": null,
+  "force_summary": null
+ },
+ "note": "update set"
+}

@@ -8,13 +8,14 @@
 - **experimental**: only partly observed (see the note); a warning is logged when the endpoint is called.
 - All requests send `Accept: application/json`. Login: `POST /signin` with `{"email", "password"}` returns
   `{"user": {...}, "csrf": "..."}` and sets a session cookie.
-- **Unverified:** the header that must carry the CSRF token on writes (the client defaults to `X-CSRF-Token`,
-  configurable). **No write endpoint has been captured yet**, so none is implemented.
+- Writes carry the CSRF token from the login answer in the `X-CSRF-TOKEN` header (verified live on 2026-12-17;
+  the client sends it as `X-CSRF-Token`, header names are case-insensitive). Every write below was sent live
+  on a throwaway object and cleaned up afterwards. Write bodies wrap the fields under a root key
+  (`{"activity": {...}}`).
 - Numbers often arrive as strings (`"5.0"`); durations are milliseconds. Planner dates are local dates.
 
-## Write endpoints
-
-None captured yet. See the roadmap in `docs/decisions.md`.
+Deletes are destructive: the client refuses them without `confirm=<id>` and writes a copy of the
+object to the backup directory first. Sections marked `writes` below are the ones that change data.
 
 ## `GET /accounts/get_preferences`
 
@@ -280,6 +281,94 @@ Response (sanitized):
 ... (5 more lines)
 ```
 
+## `POST /api/v1/activities`
+
+- Client: `Sequence.activities` (registry name `activity_create`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: Activity
+- Note: body {activity: {name, description, category_id, details, duration (ms), outdoor, exercises: [{exercise_library_item_id, position, rest_seconds, sets: [...]}], widgets}}
+
+Request body:
+```json
+{
+ "activity": {
+  "name": "text",
+  "description": "temp",
+  "category_id": "7ac87e19-265d-e473-d110-5cc77d09e5fd",
+  "details": "text",
+  "duration": 600000,
+  "outdoor": false,
+  "exercises": [
+   {
+    "exercise_library_item_id": "3cfcbf3b-6875-0393-737b-3f8222b88581",
+    "position": 1,
+    "rest_seconds": 120,
+    "sets": [
+     {
+      "position": 1,
+      "weight": 5,
+      "duration_seconds": 10,
+      "rest_seconds": 120,
+      "kind": "normal"
+     }
+    ]
+   }
+  ],
+  "widgets": []
+ }
+}
+```
+
+Response (sanitized):
+```json
+{
+ "id": "bbe4af7a-f9d3-9c3d-9d6a-0bfae2eb6906",
+ "user_id": "7c3af18a-4e88-538c-06d9-1355e3d50491",
+ "category_id": "7ac87e19-265d-e473-d110-5cc77d09e5fd",
+ "archived": false,
+ "templated_activity_id": null,
+ "templated_category_id": null,
+ "templated_schedule_id": null,
+ "duration": "600000.0",
+ "outdoor": false,
+ "shared": true,
+ "linked": false,
+ "user_notes": null,
+ "strava_sync": true,
+ "activity_name": "text",
+ "activity_description": "temp",
+ "activity_details": "text",
+ "category_name": "text",
+ "category_hex_colour": "text",
+ "widgets": [],
+ "exercises": [
+  {
+   "id": "6ed2ec7d-c13a-6aef-3bca-1d528002da66",
+   "activity_id": "bbe4af7a-f9d3-9c3d-9d6a-0bfae2eb6906",
+   "exercise_library_item_id": "3cfcbf3b-6875-0393-737b-3f8222b88581",
+   "name": "text",
+   "position": 1,
+   "category": "duration_weight",
+   "rest_seconds": 120,
+   "weight_unit": "kg",
+   "distance_unit": "km",
+   "default_rest_between_sets_seconds": 120,
+   "notes": null,
+   "scheduled_activity_id": null,
+   "superset_id": null,
+   "rounds": 1,
+   "round_based": false,
+   "boardsesh_block_type": null,
+   "boardsesh_block": null,
+   "unilateral": false,
+   "side_rest_seconds": 0,
+   "force_sensor": false,
+   "exercise_library_item": {
+    "id": "3cfcbf3b-6875-0393-737b-3f8222b88581",
+    "name": "text",
+... (58 more lines)
+```
+
 ## `GET /api/v1/activities/{id}`
 
 - Client: `Sequence.activities` (registry name `activity_get`)
@@ -335,6 +424,329 @@ Response (sanitized):
     "default_distance_unit": "km",
 ... (144 more lines)
 ```
+
+## `PATCH /api/v1/activities/{id}`
+
+- Client: `Sequence.activities` (registry name `activity_update`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+- Note: metadata only: sending `exercises` here answers 500; edit exercises and sets with their own endpoints. The answer is a partial object
+
+Request body:
+```json
+{
+ "activity": {
+  "name": "text",
+  "description": "upd",
+  "category_id": "7ac87e19-265d-e473-d110-5cc77d09e5fd",
+  "details": "text",
+  "duration": 600000,
+  "outdoor": false
+ }
+}
+```
+
+Response (sanitized):
+```json
+{
+ "user_id": "7c3af18a-4e88-538c-06d9-1355e3d50491",
+ "duration": "600000.0",
+ "outdoor": false,
+ "category_id": "7ac87e19-265d-e473-d110-5cc77d09e5fd",
+ "id": "bbe4af7a-f9d3-9c3d-9d6a-0bfae2eb6906",
+ "archived": false,
+ "templated_activity_id": null,
+ "templated_category_id": null,
+ "templated_schedule_id": null,
+ "shared": true,
+ "linked": false,
+ "user_notes": null,
+ "strava_sync": true,
+ "activity_name": "text",
+ "activity_description": "upd",
+ "activity_details": "text",
+ "category_name": "text",
+ "category_hex_colour": "text",
+ "widgets": [],
+ "exercises": [
+  {
+   "id": "6ed2ec7d-c13a-6aef-3bca-1d528002da66",
+   "activity_id": "bbe4af7a-f9d3-9c3d-9d6a-0bfae2eb6906",
+   "exercise_library_item_id": "3cfcbf3b-6875-0393-737b-3f8222b88581",
+   "name": "text",
+   "position": 1,
+   "category": "duration_weight",
+   "rest_seconds": 120,
+   "weight_unit": "kg",
+   "distance_unit": "km",
+   "default_rest_between_sets_seconds": 120,
+   "notes": null,
+   "scheduled_activity_id": null,
+   "superset_id": null,
+   "rounds": 1,
+   "round_based": false,
+   "boardsesh_block_type": null,
+   "boardsesh_block": null,
+   "unilateral": false,
+   "side_rest_seconds": 0,
+   "force_sensor": false,
+   "exercise_library_item": {
+    "id": "3cfcbf3b-6875-0393-737b-3f8222b88581",
+    "name": "text",
+... (58 more lines)
+```
+
+## `DELETE /api/v1/activities/{id}`
+
+- Client: `Sequence.activities` (registry name `activity_delete`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+
+_Response body was not captured (truncated in the capture)._
+
+## `POST /api/v1/activity_exercise_sets`
+
+- Client: `Sequence.activities` (registry name `activity_set_create`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+
+Request body:
+```json
+{
+ "activity_exercise_set": {
+  "activity_exercise_id": "0e8521e5-0ad3-293f-419c-6e146849834d",
+  "position": 1,
+  "rest_seconds": 60,
+  "kind": "normal",
+  "duration_seconds": 45
+ }
+}
+```
+
+Response (sanitized):
+```json
+{
+ "id": "0fb0c259-8eb3-d1fa-c31a-1d002bd2d959",
+ "activity_exercise_id": "0e8521e5-0ad3-293f-419c-6e146849834d",
+ "position": 1,
+ "weight": null,
+ "reps": null,
+ "duration_seconds": 45,
+ "distance_meters": null,
+ "rest_seconds": 60,
+ "kind": "normal",
+ "completed": false,
+ "cycle_rest_seconds": null,
+ "target_rir": null,
+ "actual_rir": null,
+ "rir_enabled": false,
+ "effort_scale": "rir",
+ "target_rpe": null,
+ "actual_rpe": null,
+ "progression_option_id": null,
+ "left_weight": null,
+ "left_reps": null,
+ "left_duration_seconds": null,
+ "left_progression_option_id": null,
+ "target_force_pct": null,
+ "force_summary": null
+}
+```
+
+## `PATCH /api/v1/activity_exercise_sets/{id}`
+
+- Client: `Sequence.activities` (registry name `activity_set_update`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+
+Request body:
+```json
+{
+ "activity_exercise_set": {
+  "duration_seconds": 50
+ }
+}
+```
+
+Response (sanitized):
+```json
+{
+ "duration_seconds": 50,
+ "progression_option_id": null,
+ "left_progression_option_id": null,
+ "actual_rir": null,
+ "actual_rpe": null,
+ "effort_scale": "rir",
+ "target_rpe": null,
+ "id": "0fb0c259-8eb3-d1fa-c31a-1d002bd2d959",
+ "activity_exercise_id": "0e8521e5-0ad3-293f-419c-6e146849834d",
+ "position": 1,
+ "weight": null,
+ "reps": null,
+ "distance_meters": null,
+ "rest_seconds": 60,
+ "kind": "normal",
+ "completed": false,
+ "cycle_rest_seconds": null,
+ "target_rir": null,
+ "rir_enabled": false,
+ "left_weight": null,
+ "left_reps": null,
+ "left_duration_seconds": null,
+ "target_force_pct": null,
+ "force_summary": null
+}
+```
+
+## `DELETE /api/v1/activity_exercise_sets/{id}`
+
+- Client: `Sequence.activities` (registry name `activity_set_delete`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+
+_Response body was not captured (truncated in the capture)._
+
+## `POST /api/v1/activity_exercises`
+
+- Client: `Sequence.activities` (registry name `activity_exercise_create`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+
+Request body:
+```json
+{
+ "activity_exercise": {
+  "activity_id": "bbe4af7a-f9d3-9c3d-9d6a-0bfae2eb6906",
+  "exercise_library_item_id": "9f7f9851-7743-9f69-208a-31e8acda5e26",
+  "position": 2
+ }
+}
+```
+
+Response (sanitized):
+```json
+{
+ "id": "0e8521e5-0ad3-293f-419c-6e146849834d",
+ "activity_id": "bbe4af7a-f9d3-9c3d-9d6a-0bfae2eb6906",
+ "exercise_library_item_id": "9f7f9851-7743-9f69-208a-31e8acda5e26",
+ "name": "text",
+ "position": 2,
+ "category": "duration",
+ "rest_seconds": 300,
+ "weight_unit": "kg",
+ "distance_unit": "km",
+ "default_rest_between_sets_seconds": 120,
+ "notes": null,
+ "scheduled_activity_id": null,
+ "superset_id": null,
+ "rounds": 1,
+ "round_based": false,
+ "boardsesh_block_type": null,
+ "boardsesh_block": null,
+ "unilateral": false,
+ "side_rest_seconds": 0,
+ "force_sensor": false,
+ "exercise_library_item": {
+  "id": "9f7f9851-7743-9f69-208a-31e8acda5e26",
+  "name": "text",
+  "description": "text",
+  "thumbnail_url": "text",
+  "category": "duration",
+  "boardsesh_block_type": null,
+  "unilateral": false,
+  "force_sensor": false,
+  "default_weight_unit": "kg",
+  "default_distance_unit": "km",
+  "user_id": null,
+  "source_exercise_library_item_id": null,
+  "system_key": null,
+  "custom": false,
+  "usage_count": 6,
+  "usage": {
+   "total": 6,
+   "workout_exercises": 6,
+   "workout_alternates": 0,
+   "coaching_workout_exercises": 0,
+   "coaching_workout_alternates": 0
+  },
+  "progression_options": []
+... (6 more lines)
+```
+
+## `PATCH /api/v1/activity_exercises/{id}`
+
+- Client: `Sequence.activities` (registry name `activity_exercise_update`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+- Note: positions are not shifted by the server: renumber the others yourself
+
+Request body:
+```json
+{
+ "activity_exercise": {
+  "rest_seconds": 90,
+  "notes": "n"
+ }
+}
+```
+
+Response (sanitized):
+```json
+{
+ "rest_seconds": 90,
+ "notes": "n",
+ "exercise_library_item_id": "9f7f9851-7743-9f69-208a-31e8acda5e26",
+ "boardsesh_block": null,
+ "name": "text",
+ "rounds": 1,
+ "side_rest_seconds": 0,
+ "position": 2,
+ "scheduled_activity_id": null,
+ "round_based": false,
+ "id": "0e8521e5-0ad3-293f-419c-6e146849834d",
+ "activity_id": "bbe4af7a-f9d3-9c3d-9d6a-0bfae2eb6906",
+ "category": "duration",
+ "weight_unit": "kg",
+ "distance_unit": "km",
+ "default_rest_between_sets_seconds": 120,
+ "superset_id": null,
+ "boardsesh_block_type": null,
+ "unilateral": false,
+ "force_sensor": false,
+ "exercise_library_item": {
+  "id": "9f7f9851-7743-9f69-208a-31e8acda5e26",
+  "name": "text",
+  "description": "text",
+  "thumbnail_url": "text",
+  "category": "duration",
+  "boardsesh_block_type": null,
+  "unilateral": false,
+  "force_sensor": false,
+  "default_weight_unit": "kg",
+  "default_distance_unit": "km",
+  "user_id": null,
+  "source_exercise_library_item_id": null,
+  "system_key": null,
+  "custom": false,
+  "usage_count": 6,
+  "usage": {
+   "total": 6,
+   "workout_exercises": 6,
+   "workout_alternates": 0,
+   "coaching_workout_exercises": 0,
+   "coaching_workout_alternates": 0
+  },
+  "progression_options": []
+... (6 more lines)
+```
+
+## `DELETE /api/v1/activity_exercises/{id}`
+
+- Client: `Sequence.activities` (registry name `activity_exercise_delete`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+
+_Response body was not captured (truncated in the capture)._
 
 ## `GET /api/v1/categories`
 
@@ -479,6 +891,132 @@ Response (sanitized):
 ]
 ```
 
+## `POST /api/v1/exercise_library_items`
+
+- Client: `Sequence.exercises` (registry name `exercise_create`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+
+Request body:
+```json
+{
+ "exercise_library_item": {
+  "name": "text",
+  "description": "text",
+  "category": "duration_weight",
+  "unilateral": false
+ }
+}
+```
+
+Response (sanitized):
+```json
+{
+ "id": "c7bedfce-04d7-79d7-cdf8-30cbe0df61fb",
+ "name": "text",
+ "description": "text",
+ "thumbnail_url": null,
+ "category": "duration_weight",
+ "boardsesh_block_type": null,
+ "unilateral": false,
+ "force_sensor": false,
+ "default_weight_unit": "kg",
+ "default_distance_unit": "km",
+ "user_id": "7c3af18a-4e88-538c-06d9-1355e3d50491",
+ "source_exercise_library_item_id": null,
+ "system_key": null,
+ "custom": true,
+ "usage_count": 0,
+ "usage": {
+  "total": 0,
+  "workout_exercises": 0,
+  "workout_alternates": 0,
+  "coaching_workout_exercises": 0,
+  "coaching_workout_alternates": 0
+ },
+ "progression_options": []
+}
+```
+
+## `PATCH /api/v1/exercise_library_items/{id}`
+
+- Client: `Sequence.exercises` (registry name `exercise_update`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+
+Request body:
+```json
+{
+ "exercise_library_item": {
+  "description": "text"
+ }
+}
+```
+
+Response (sanitized):
+```json
+{
+ "id": "c7bedfce-04d7-79d7-cdf8-30cbe0df61fb",
+ "name": "text",
+ "description": "text",
+ "thumbnail_url": null,
+ "category": "duration_weight",
+ "boardsesh_block_type": null,
+ "unilateral": false,
+ "force_sensor": false,
+ "default_weight_unit": "kg",
+ "default_distance_unit": "km",
+ "user_id": "7c3af18a-4e88-538c-06d9-1355e3d50491",
+ "source_exercise_library_item_id": null,
+ "system_key": null,
+ "custom": true,
+ "usage_count": 0,
+ "usage": {
+  "total": 0,
+  "workout_exercises": 0,
+  "workout_alternates": 0,
+  "coaching_workout_exercises": 0,
+  "coaching_workout_alternates": 0
+ },
+ "progression_options": []
+}
+```
+
+## `DELETE /api/v1/exercise_library_items/{id}`
+
+- Client: `Sequence.exercises` (registry name `exercise_delete`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+
+Response (sanitized):
+```json
+{
+ "id": "c7bedfce-04d7-79d7-cdf8-30cbe0df61fb",
+ "name": "text",
+ "description": "text",
+ "thumbnail_url": null,
+ "category": "duration_weight",
+ "boardsesh_block_type": null,
+ "unilateral": false,
+ "force_sensor": false,
+ "default_weight_unit": "kg",
+ "default_distance_unit": "km",
+ "user_id": "7c3af18a-4e88-538c-06d9-1355e3d50491",
+ "source_exercise_library_item_id": null,
+ "system_key": null,
+ "custom": true,
+ "usage_count": 0,
+ "usage": {
+  "total": 0,
+  "workout_exercises": 0,
+  "workout_alternates": 0,
+  "coaching_workout_exercises": 0,
+  "coaching_workout_alternates": 0
+ },
+ "progression_options": []
+}
+```
+
 ## `GET /api/v1/metrics/activity_all_time`
 
 - Client: `Sequence.metrics` (registry name `metrics_activity_all_time`)
@@ -544,6 +1082,62 @@ Response (sanitized):
  }
 ]
 ```
+
+## `POST /api/v1/scheduled_activities/new_calendar`
+
+- Client: `Sequence.schedules` (registry name `schedule_create`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+
+Request body:
+```json
+{
+ "activity_id": "bbe4af7a-f9d3-9c3d-9d6a-0bfae2eb6906",
+ "date": "2026-12-30"
+}
+```
+
+Response (sanitized):
+```json
+{
+ "id": "336f5e73-0176-7bce-c319-9913c11ddd73",
+ "scheduled_at": "2026-12-30",
+ "notes": null,
+ "actual_duration": null,
+ "activity_name": "text",
+ "activity_description": "upd",
+ "category_name": "text",
+ "category_hex_colour": "text",
+ "duration": "600000.0",
+ "scheduled": true
+}
+```
+
+## `PATCH /api/v1/scheduled_activities/{id}`
+
+- Client: `Sequence.schedules` (registry name `schedule_update`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+- Note: answers 204 with no body
+
+Request body:
+```json
+{
+ "scheduled_activity": {
+  "notes": "n"
+ }
+}
+```
+
+_Response body was not captured (truncated in the capture)._
+
+## `DELETE /api/v1/scheduled_activities/{id}`
+
+- Client: `Sequence.schedules` (registry name `schedule_delete`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+
+_Response body was not captured (truncated in the capture)._
 
 ## `GET /api/v1/schedules/user_month`
 
@@ -647,6 +1241,220 @@ Response (sanitized):
 ... (43 more lines)
 ```
 
+## `POST /api/v1/custom_test_results`
+
+- Client: `Sequence.tests` (registry name `test_result_create`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+- Note: also creates a scheduled test entry for that day (scheduled_custom_test_id in the answer)
+
+Request body:
+```json
+{
+ "custom_test_result": {
+  "custom_test_template_id": "aadbf003-38bd-4c00-03fb-bf4dc551a881",
+  "test_date": "2026-12-17",
+  "values": {
+   "f1": 42
+  }
+ }
+}
+```
+
+Response (sanitized):
+```json
+{
+ "id": "c796db57-99e8-2b46-052c-1bdbc0a6834a",
+ "custom_test_template_id": "aadbf003-38bd-4c00-03fb-bf4dc551a881",
+ "scheduled_custom_test_id": "fa4fe499-1183-d882-45fc-eb7d4ce47b92",
+ "test_date": "2026-12-17",
+ "values": {
+  "f1": 42
+ },
+ "fields_snapshot": [
+  {
+   "key": "f1",
+   "type": "number",
+   "unit": "s",
+   "label": "text",
+   "ordered": false,
+   "headline": false,
+   "position": 0,
+   "required": false,
+   "direction": "higher",
+   "percentage": false
+  }
+ ],
+ "fields_version": 1,
+ "template_name": "text",
+ "number": 1
+}
+```
+
+## `PATCH /api/v1/custom_test_results/{id}`
+
+- Client: `Sequence.tests` (registry name `test_result_update`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+
+Request body:
+```json
+{
+ "custom_test_result": {
+  "values": {
+   "f1": 50
+  }
+ }
+}
+```
+
+Response (sanitized):
+```json
+{
+ "values": {
+  "f1": 50
+ },
+ "id": "c796db57-99e8-2b46-052c-1bdbc0a6834a",
+ "custom_test_template_id": "aadbf003-38bd-4c00-03fb-bf4dc551a881",
+ "scheduled_custom_test_id": "fa4fe499-1183-d882-45fc-eb7d4ce47b92",
+ "test_date": "2026-12-17",
+ "fields_snapshot": [
+  {
+   "key": "f1",
+   "type": "number",
+   "unit": "s",
+   "label": "text",
+   "ordered": false,
+   "headline": false,
+   "position": 0,
+   "required": false,
+   "direction": "higher",
+   "percentage": false
+  }
+ ],
+ "fields_version": 1,
+ "template_name": "text",
+ "number": 1
+}
+```
+
+## `DELETE /api/v1/custom_test_results/{id}`
+
+- Client: `Sequence.tests` (registry name `test_result_delete`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+- Note: the scheduled test entry the result created stays: delete it separately
+
+_Response body was not captured (truncated in the capture)._
+
+## `POST /api/v1/custom_test_templates`
+
+- Client: `Sequence.tests` (registry name `test_template_create`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+
+Request body:
+```json
+{
+ "custom_test_template": {
+  "name": "text",
+  "description": "tmp",
+  "fields": [
+   {
+    "key": "f1",
+    "type": "number",
+    "unit": "s",
+    "label": "text",
+    "direction": "higher",
+    "position": 0,
+    "required": false,
+    "headline": false,
+    "ordered": false,
+    "percentage": false
+   }
+  ]
+ }
+}
+```
+
+Response (sanitized):
+```json
+{
+ "id": "aadbf003-38bd-4c00-03fb-bf4dc551a881",
+ "user_id": "7c3af18a-4e88-538c-06d9-1355e3d50491",
+ "name": "text",
+ "description": "tmp",
+ "fields": [
+  {
+   "key": "f1",
+   "label": "text",
+   "type": "number",
+   "unit": "s",
+   "required": false,
+   "position": 0,
+   "direction": "higher",
+   "percentage": false,
+   "ordered": false,
+   "headline": false
+  }
+ ],
+ "fields_version": 1,
+ "coaching": false,
+ "source_template_id": null
+}
+```
+
+## `PATCH /api/v1/custom_test_templates/{id}`
+
+- Client: `Sequence.tests` (registry name `test_template_update`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+- Note: field type and unit lock after the first result (UI rule; not checked here)
+
+Request body:
+```json
+{
+ "custom_test_template": {
+  "description": "tmp2"
+ }
+}
+```
+
+Response (sanitized):
+```json
+{
+ "user_id": "7c3af18a-4e88-538c-06d9-1355e3d50491",
+ "description": "tmp2",
+ "fields": [
+  {
+   "key": "f1",
+   "type": "number",
+   "unit": "s",
+   "label": "text",
+   "ordered": false,
+   "headline": false,
+   "position": 0,
+   "required": false,
+   "direction": "higher",
+   "percentage": false
+  }
+ ],
+ "id": "aadbf003-38bd-4c00-03fb-bf4dc551a881",
+ "name": "text",
+ "fields_version": 1,
+ "coaching": false,
+ "source_template_id": null
+}
+```
+
+## `DELETE /api/v1/custom_test_templates/{id}`
+
+- Client: `Sequence.tests` (registry name `test_template_delete`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+
+_Response body was not captured (truncated in the capture)._
+
 ## `GET /api/v1/custom_test_templates/{id}/progress`
 
 - Client: `Sequence.tests` (registry name `test_progress`)
@@ -702,3 +1510,37 @@ Response (sanitized):
    "field": {
 ... (58 more lines)
 ```
+
+## `POST /api/v1/scheduled_custom_tests`
+
+- Client: `Sequence.tests` (registry name `test_schedule_create`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+
+Request body:
+```json
+{
+ "custom_test_template_id": "aadbf003-38bd-4c00-03fb-bf4dc551a881",
+ "scheduled_at": "2026-12-30"
+}
+```
+
+Response (sanitized):
+```json
+{
+ "id": "78d6a922-141e-754e-45a0-607a03b5db34",
+ "custom_test_template_id": "aadbf003-38bd-4c00-03fb-bf4dc551a881",
+ "scheduled_at": "2026-12-30",
+ "state": "scheduled",
+ "custom_test_result_id": null,
+ "template_name": "text"
+}
+```
+
+## `DELETE /api/v1/scheduled_custom_tests/{id}`
+
+- Client: `Sequence.tests` (registry name `test_schedule_delete`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+
+_Response body was not captured (truncated in the capture)._

@@ -1,0 +1,37 @@
+{
+ "method": "PATCH",
+ "path": "/api/v1/exercise_library_items/{id}",
+ "status": 200,
+ "query": "",
+ "request": {
+  "exercise_library_item": {
+   "description": "text"
+  }
+ },
+ "response": {
+  "id": "c7bedfce-04d7-79d7-cdf8-30cbe0df61fb",
+  "name": "text",
+  "description": "text",
+  "thumbnail_url": null,
+  "category": "duration_weight",
+  "boardsesh_block_type": null,
+  "unilateral": false,
+  "force_sensor": false,
+  "default_weight_unit": "kg",
+  "default_distance_unit": "km",
+  "user_id": "7c3af18a-4e88-538c-06d9-1355e3d50491",
+  "source_exercise_library_item_id": null,
+  "system_key": null,
+  "custom": true,
+  "usage_count": 0,
+  "usage": {
+   "total": 0,
+   "workout_exercises": 0,
+   "workout_alternates": 0,
+   "coaching_workout_exercises": 0,
+   "coaching_workout_alternates": 0
+  },
+  "progression_options": []
+ },
+ "note": "update custom exercise"
+}

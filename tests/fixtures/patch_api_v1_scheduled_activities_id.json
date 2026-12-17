@@ -1,0 +1,13 @@
+{
+ "method": "PATCH",
+ "path": "/api/v1/scheduled_activities/{id}",
+ "status": 204,
+ "query": "",
+ "request": {
+  "scheduled_activity": {
+   "notes": "n"
+  }
+ },
+ "response": null,
+ "note": "update scheduled workout"
+}
