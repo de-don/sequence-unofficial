@@ -141,3 +141,45 @@ def test_resource_helpers_build_the_captured_bodies(mock: respx.MockRouter, make
             "kind": "normal",
         }
     }
+
+
+def test_bulk_schedule_validates_and_returns_dates(mock: respx.MockRouter, make_client: Any) -> None:
+    mock.post("/signin").mock(return_value=signin_response())
+    route = mock.post("/api/v1/scheduled_activities/new_calendar_bulk").mock(
+        return_value=httpx.Response(201, json={"data": ["2026-12-31", "2027-01-07"]})
+    )
+    client: Sequence = make_client(allow_writes=True)
+    from sequence_unofficial import InvalidArgument
+
+    with pytest.raises(InvalidArgument):
+        client.schedules.bulk_schedule(
+            "a", date(2026, 12, 31), ["thursday"]
+        )  # neither num_times nor end_date
+    with pytest.raises(InvalidArgument):
+        client.schedules.bulk_schedule("a", date(2026, 12, 31), ["thursday"], num_times=103)
+    with pytest.raises(InvalidArgument):
+        client.schedules.bulk_schedule("a", date(2026, 12, 31), ["thu"], num_times=3)
+    assert not route.called
+    dates = client.schedules.bulk_schedule("a", date(2026, 12, 31), ["Thursday"], num_times=2)
+    assert dates == ["2026-12-31", "2027-01-07"]
+    body = json.loads(sent(route)[0].content)
+    assert body["thursday"] is True and body["monday"] is False and body["num_times"] == 2
+    assert body["end_date"] is None and body["repeat_duration"] == "week"
+
+
+def test_note_and_event_bodies(mock: respx.MockRouter, make_client: Any) -> None:
+    mock.post("/signin").mock(return_value=signin_response())
+    n = mock.post("/api/v1/scheduled_notes").mock(return_value=httpx.Response(201, json={"id": "n"}))
+    e = mock.post("/api/v1/events").mock(return_value=httpx.Response(201, json={"id": "e"}))
+    client: Sequence = make_client(allow_writes=True)
+    client.schedules.add_note(date(2026, 12, 31), "t", "<p>d</p>", style="rest")
+    client.schedules.add_event(date(2026, 12, 31), "Comp")
+    assert json.loads(sent(n)[0].content) == {
+        "scheduled_note": {
+            "title": "t",
+            "style": "rest",
+            "scheduled_at": "2026-12-31",
+            "description": "<p>d</p>",
+        }
+    }
+    assert json.loads(sent(e)[0].content)["event"]["event_type"] == "competition"

@@ -1629,6 +1629,82 @@
   "note": "live read-only run 2026-11-25"
  },
  {
+  "method": "POST",
+  "path": "/api/v1/events",
+  "status": 201,
+  "query": "",
+  "request": {
+   "event": {
+    "name": "text",
+    "event_date": "2026-12-31",
+    "event_type": "competition",
+    "description": "text",
+    "countdown_type": "daily",
+    "countup_enabled": false
+   }
+  },
+  "response": {
+   "id": "786fbc94-48fd-d6da-2802-78a93afb9134",
+   "name": "text",
+   "event_date": "2026-12-31",
+   "event_type": "competition",
+   "description": "text",
+   "color": null,
+   "created_at": "2026-12-17T05:44:10.901+02:00",
+   "updated_at": "2026-12-17T05:44:10.901+02:00",
+   "countdown_type": "daily",
+   "countup_enabled": false,
+   "countup_max_days": null,
+   "days_until": 14,
+   "days_since": -14,
+   "weeks_until": 2,
+   "weeks_since": -2,
+   "countdown_display": "text",
+   "is_upcoming": true
+  },
+  "note": "planner: create event"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/events/{id}",
+  "status": 204,
+  "query": "",
+  "request": null,
+  "response": null,
+  "note": ""
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/events/{id}",
+  "status": 200,
+  "query": "",
+  "request": {
+   "event": {
+    "name": "text"
+   }
+  },
+  "response": {
+   "name": "text",
+   "id": "786fbc94-48fd-d6da-2802-78a93afb9134",
+   "event_date": "2026-12-31",
+   "event_type": "competition",
+   "description": "text",
+   "color": null,
+   "created_at": "2026-12-17T05:44:10.901+02:00",
+   "updated_at": "2026-12-17T05:48:08.156+02:00",
+   "countdown_type": "daily",
+   "countup_enabled": false,
+   "countup_max_days": null,
+   "days_until": 14,
+   "days_since": -14,
+   "weeks_until": 2,
+   "weeks_since": -2,
+   "countdown_display": "text",
+   "is_upcoming": true
+  },
+  "note": ""
+ },
+ {
   "method": "GET",
   "path": "/api/v1/exercise_library_items",
   "status": 200,
@@ -1876,6 +1952,37 @@
   "note": "schedule workout"
  },
  {
+  "method": "POST",
+  "path": "/api/v1/scheduled_activities/new_calendar_bulk",
+  "status": 201,
+  "query": "",
+  "request": {
+   "start_date": "2026-12-31",
+   "activity_id": "73547fa2-b347-13ba-7736-9fa7fb8ae51c",
+   "repeat_every": 1,
+   "repeat_duration": "week",
+   "monday": false,
+   "tuesday": false,
+   "wednesday": false,
+   "thursday": true,
+   "friday": false,
+   "saturday": false,
+   "sunday": false,
+   "back_date_this_week": false,
+   "end_date": null,
+   "num_times": 103,
+   "num_durations": null
+  },
+  "response": {
+   "data": [
+    "2026-12-31",
+    "2027-01-07"
+   ],
+   "_trial_limit_reached": true
+  },
+  "note": "planner: bulk add 3 thursdays"
+ },
+ {
   "method": "DELETE",
   "path": "/api/v1/scheduled_activities/{id}",
   "status": 204,
@@ -1924,6 +2031,62 @@
   "request": null,
   "response": null,
   "note": "delete scheduled test (auto-created by a result)"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/scheduled_notes",
+  "status": 201,
+  "query": "",
+  "request": {
+   "scheduled_note": {
+    "title": "text",
+    "style": "note",
+    "scheduled_at": "2026-12-31",
+    "description": "text"
+   }
+  },
+  "response": {
+   "id": "a7fbc1ae-993c-8c34-9929-a5bb27b7b844",
+   "schedule_id": "3bf3e627-8be3-7370-1906-4dd63f08b542",
+   "scheduled_at": "2026-12-31",
+   "title": "text",
+   "description": "text",
+   "style": "note",
+   "templated_schedule_apply_id": null,
+   "goals": []
+  },
+  "note": "planner: add note 31 Dec"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/scheduled_notes/{id}",
+  "status": 204,
+  "query": "",
+  "request": null,
+  "response": null,
+  "note": ""
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/scheduled_notes/{id}",
+  "status": 200,
+  "query": "",
+  "request": {
+   "scheduled_note": {
+    "title": "text"
+   }
+  },
+  "response": {
+   "title": "text",
+   "schedule_id": "3bf3e627-8be3-7370-1906-4dd63f08b542",
+   "scheduled_at": "2026-12-31",
+   "id": "a7fbc1ae-993c-8c34-9929-a5bb27b7b844",
+   "description": "text",
+   "style": "note",
+   "templated_schedule_apply_id": null,
+   "goals": []
+  },
+  "note": ""
  },
  {
   "method": "GET",

@@ -1,0 +1,31 @@
+{
+ "method": "POST",
+ "path": "/api/v1/scheduled_activities/new_calendar_bulk",
+ "status": 201,
+ "query": "",
+ "request": {
+  "start_date": "2026-12-31",
+  "activity_id": "73547fa2-b347-13ba-7736-9fa7fb8ae51c",
+  "repeat_every": 1,
+  "repeat_duration": "week",
+  "monday": false,
+  "tuesday": false,
+  "wednesday": false,
+  "thursday": true,
+  "friday": false,
+  "saturday": false,
+  "sunday": false,
+  "back_date_this_week": false,
+  "end_date": null,
+  "num_times": 103,
+  "num_durations": null
+ },
+ "response": {
+  "data": [
+   "2026-12-31",
+   "2027-01-07"
+  ],
+  "_trial_limit_reached": true
+ },
+ "note": "planner: bulk add 3 thursdays"
+}

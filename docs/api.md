@@ -1083,6 +1083,96 @@ Response (sanitized):
 ]
 ```
 
+## `POST /api/v1/events`
+
+- Client: `Sequence.schedules` (registry name `event_create`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+- Note: event_type seen: competition; countdown_type seen: daily
+
+Request body:
+```json
+{
+ "event": {
+  "name": "text",
+  "event_date": "2026-12-31",
+  "event_type": "competition",
+  "description": "text",
+  "countdown_type": "daily",
+  "countup_enabled": false
+ }
+}
+```
+
+Response (sanitized):
+```json
+{
+ "id": "786fbc94-48fd-d6da-2802-78a93afb9134",
+ "name": "text",
+ "event_date": "2026-12-31",
+ "event_type": "competition",
+ "description": "text",
+ "color": null,
+ "created_at": "2026-12-17T05:44:10.901+02:00",
+ "updated_at": "2026-12-17T05:44:10.901+02:00",
+ "countdown_type": "daily",
+ "countup_enabled": false,
+ "countup_max_days": null,
+ "days_until": 14,
+ "days_since": -14,
+ "weeks_until": 2,
+ "weeks_since": -2,
+ "countdown_display": "text",
+ "is_upcoming": true
+}
+```
+
+## `PATCH /api/v1/events/{id}`
+
+- Client: `Sequence.schedules` (registry name `event_update`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+
+Request body:
+```json
+{
+ "event": {
+  "name": "text"
+ }
+}
+```
+
+Response (sanitized):
+```json
+{
+ "name": "text",
+ "id": "786fbc94-48fd-d6da-2802-78a93afb9134",
+ "event_date": "2026-12-31",
+ "event_type": "competition",
+ "description": "text",
+ "color": null,
+ "created_at": "2026-12-17T05:44:10.901+02:00",
+ "updated_at": "2026-12-17T05:48:08.156+02:00",
+ "countdown_type": "daily",
+ "countup_enabled": false,
+ "countup_max_days": null,
+ "days_until": 14,
+ "days_since": -14,
+ "weeks_until": 2,
+ "weeks_since": -2,
+ "countdown_display": "text",
+ "is_upcoming": true
+}
+```
+
+## `DELETE /api/v1/events/{id}`
+
+- Client: `Sequence.schedules` (registry name `event_delete`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+
+_Response body was not captured (truncated in the capture)._
+
 ## `POST /api/v1/scheduled_activities/new_calendar`
 
 - Client: `Sequence.schedules` (registry name `schedule_create`)
@@ -1113,6 +1203,45 @@ Response (sanitized):
 }
 ```
 
+## `POST /api/v1/scheduled_activities/new_calendar_bulk`
+
+- Client: `Sequence.schedules` (registry name `schedule_bulk`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+- Note: answers {data: [dates]} only, without the ids of the new planner items: read the planner to get them. num_times counts workouts; the web app's default is 10 and nothing caps it
+
+Request body:
+```json
+{
+ "start_date": "2026-12-31",
+ "activity_id": "73547fa2-b347-13ba-7736-9fa7fb8ae51c",
+ "repeat_every": 1,
+ "repeat_duration": "week",
+ "monday": false,
+ "tuesday": false,
+ "wednesday": false,
+ "thursday": true,
+ "friday": false,
+ "saturday": false,
+ "sunday": false,
+ "back_date_this_week": false,
+ "end_date": null,
+ "num_times": 103,
+ "num_durations": null
+}
+```
+
+Response (sanitized):
+```json
+{
+ "data": [
+  "2026-12-31",
+  "2027-01-07"
+ ],
+ "_trial_limit_reached": true
+}
+```
+
 ## `PATCH /api/v1/scheduled_activities/{id}`
 
 - Client: `Sequence.schedules` (registry name `schedule_update`)
@@ -1134,6 +1263,76 @@ _Response body was not captured (truncated in the capture)._
 ## `DELETE /api/v1/scheduled_activities/{id}`
 
 - Client: `Sequence.schedules` (registry name `schedule_delete`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+
+_Response body was not captured (truncated in the capture)._
+
+## `POST /api/v1/scheduled_notes`
+
+- Client: `Sequence.schedules` (registry name `note_create`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+- Note: style: note, milestone or rest (events and phases use other endpoints); others answer 422
+
+Request body:
+```json
+{
+ "scheduled_note": {
+  "title": "text",
+  "style": "note",
+  "scheduled_at": "2026-12-31",
+  "description": "text"
+ }
+}
+```
+
+Response (sanitized):
+```json
+{
+ "id": "a7fbc1ae-993c-8c34-9929-a5bb27b7b844",
+ "schedule_id": "3bf3e627-8be3-7370-1906-4dd63f08b542",
+ "scheduled_at": "2026-12-31",
+ "title": "text",
+ "description": "text",
+ "style": "note",
+ "templated_schedule_apply_id": null,
+ "goals": []
+}
+```
+
+## `PATCH /api/v1/scheduled_notes/{id}`
+
+- Client: `Sequence.schedules` (registry name `note_update`)
+- Status: **verified** (verified on 2026-12-17)
+- Returns: plain JSON
+
+Request body:
+```json
+{
+ "scheduled_note": {
+  "title": "text"
+ }
+}
+```
+
+Response (sanitized):
+```json
+{
+ "title": "text",
+ "schedule_id": "3bf3e627-8be3-7370-1906-4dd63f08b542",
+ "scheduled_at": "2026-12-31",
+ "id": "a7fbc1ae-993c-8c34-9929-a5bb27b7b844",
+ "description": "text",
+ "style": "note",
+ "templated_schedule_apply_id": null,
+ "goals": []
+}
+```
+
+## `DELETE /api/v1/scheduled_notes/{id}`
+
+- Client: `Sequence.schedules` (registry name `note_delete`)
 - Status: **verified** (verified on 2026-12-17)
 - Returns: plain JSON
 
