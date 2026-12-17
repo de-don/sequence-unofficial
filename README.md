@@ -86,7 +86,7 @@ with Sequence(allow_writes=True) as sq:
 - Deletes are destructive: they need `confirm=<the id>`, and the object is written to `$SEQUENCE_BACKUP_DIR`
   (default `<state dir>/sequence-unofficial/backups`, files 0600) **before** the call; if the backup cannot be written
   (`BackupFailed`) nothing is deleted. Calling a destructive endpoint without a backup source raises
-  `NotImplementedError` (deliberately not a `SequenceError`).
+  `NotImplementedError` (deliberately *not* a `SequenceError`).
 - Writes are never retried automatically; if a write times out or the gateway answers 502/504 you get
   `OutcomeUnknown` (it may have been applied: check before trying again).
 - The API quirks found while capturing are in `docs/api.md` (e.g. `PATCH /activities/{id}` takes metadata only,
