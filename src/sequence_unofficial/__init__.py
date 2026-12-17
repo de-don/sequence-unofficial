@@ -1,6 +1,6 @@
 """Unofficial client for the Sequence climbing-training web app. Not affiliated with Sequence."""
 
-__version__ = "0.2.0a3"
+__version__ = "1.0.0"
 
 from .client import PreparedRequest, Sequence  # noqa: E402
 from .errors import (  # noqa: E402

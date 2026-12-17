@@ -103,7 +103,9 @@ def test_user_agent_is_honest_and_json_is_requested(
     route = mock.get("/accounts/status").mock(return_value=httpx.Response(200, json=STATUS))
     make_client().account.status()
     h = sent(route)[0].headers
-    assert h["user-agent"] == f"sequence-unofficial/{__version__} (unofficial client)"
+    assert h["user-agent"] == (
+        f"sequence-unofficial/{__version__} (unofficial client; +https://github.com/de-don/sequence-unofficial)"
+    )
     assert h["accept"] == "application/json"
 
 

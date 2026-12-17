@@ -118,7 +118,8 @@ class Sequence:
         self.replay_writes_after_reauth = replay_writes_after_reauth
         self._transport = Transport(
             base_url=base_url,
-            user_agent=user_agent or f"sequence-unofficial/{__version__} (unofficial client)",
+            user_agent=user_agent
+            or f"sequence-unofficial/{__version__} (unofficial client; +https://github.com/de-don/sequence-unofficial)",
             secret_headers=(csrf_header,),
             timeout=timeout,
             max_retries=max_retries,

@@ -204,3 +204,25 @@ def test_goal_helpers_and_reads(mock: respx.MockRouter, make_client: Any, tmp_pa
     }
     client.goals.delete("g1", confirm="g1")
     assert gone.called and len(list((tmp_path / "bk").glob("*goal_delete-g1.json"))) == 1
+
+
+def test_daily_metrics_and_phase_bodies(mock: respx.MockRouter, make_client: Any) -> None:
+    mock.post("/signin").mock(return_value=signin_response())
+    a = mock.post("/api/v1/biometric_attributes").mock(return_value=httpx.Response(201, json={"id": "m"}))
+    r = mock.patch("/api/v1/biometric_records/many").mock(return_value=httpx.Response(204))
+    p = mock.post("/api/v1/schedule_color_blocks").mock(return_value=httpx.Response(201, json={"id": "p"}))
+    client: Sequence = make_client(allow_writes=True)
+    client.metrics.create_daily_metric("Weight", "kg")
+    client.metrics.log(date(2026, 12, 31), {"m": 72.5})
+    client.schedules.add_phase(date(2026, 12, 31), date(2027, 1, 14), "Strength")
+    assert json.loads(sent(a)[0].content) == {"name": "Weight", "units": "kg", "description": ""}
+    assert json.loads(sent(r)[0].content) == {
+        "date": "2026-12-31",
+        "records": [{"biometric_attribute_id": "m", "value": "72.5"}],
+    }
+    assert json.loads(sent(p)[0].content) == {
+        "start_date": "2026-12-31",
+        "end_date": "2027-01-14",
+        "colour": "#673ab7",
+        "label": "Strength",
+    }

@@ -1117,6 +1117,129 @@
  },
  {
   "method": "GET",
+  "path": "/api/v1/biometric_attributes",
+  "status": 200,
+  "query": "",
+  "request": null,
+  "response": [
+   {
+    "id": "575e34f9-88d2-d78b-919b-a0f72adee33f",
+    "user_id": "7c3af18a-4e88-538c-06d9-1355e3d50491",
+    "name": "text",
+    "description": "text",
+    "units": "u",
+    "style": "value",
+    "options": {}
+   }
+  ],
+  "note": ""
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/biometric_attributes",
+  "status": 201,
+  "query": "",
+  "request": {
+   "name": "text",
+   "units": "u",
+   "description": "text"
+  },
+  "response": {
+   "id": "575e34f9-88d2-d78b-919b-a0f72adee33f",
+   "user_id": "7c3af18a-4e88-538c-06d9-1355e3d50491",
+   "name": "text",
+   "description": "text",
+   "units": "u",
+   "style": "value",
+   "options": {}
+  },
+  "note": ""
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/biometric_attributes/{id}",
+  "status": 204,
+  "query": "",
+  "request": null,
+  "response": null,
+  "note": ""
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/biometric_attributes/{id}",
+  "status": 200,
+  "query": "",
+  "request": {
+   "name": "text"
+  },
+  "response": {
+   "user_id": "7c3af18a-4e88-538c-06d9-1355e3d50491",
+   "name": "text",
+   "id": "575e34f9-88d2-d78b-919b-a0f72adee33f",
+   "description": "text",
+   "units": "u",
+   "style": "value",
+   "options": {}
+  },
+  "note": ""
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/biometric_records/many",
+  "status": 204,
+  "query": "",
+  "request": {
+   "date": "2026-12-31",
+   "records": [
+    {
+     "biometric_attribute_id": "575e34f9-88d2-d78b-919b-a0f72adee33f",
+     "value": "7.5"
+    }
+   ]
+  },
+  "response": null,
+  "note": ""
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/biometric_records/{id}",
+  "status": 204,
+  "query": "",
+  "request": null,
+  "response": null,
+  "note": ""
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/biometrics/day",
+  "status": 200,
+  "query": "date=2026-12-31",
+  "request": null,
+  "response": {
+   "date": "2026-12-31",
+   "content": [
+    {
+     "biometric_attribute_id": "575e34f9-88d2-d78b-919b-a0f72adee33f",
+     "name": "text",
+     "description": "text",
+     "units": "u",
+     "style": "value",
+     "options": {},
+     "records": [
+      {
+       "biometric_record_id": "c103284c-1fcb-fbd2-5626-9f2abc187efc",
+       "notes": null,
+       "value": "7.5",
+       "value_text": "7.5"
+      }
+     ]
+    }
+   ]
+  },
+  "note": ""
+ },
+ {
+  "method": "GET",
   "path": "/api/v1/categories",
   "status": 200,
   "query": "",
@@ -2093,6 +2216,52 @@
   "query": "",
   "request": null,
   "response": [],
+  "note": ""
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/schedule_color_blocks",
+  "status": 201,
+  "query": "",
+  "request": {
+   "start_date": "2026-12-31",
+   "end_date": "2026-12-31",
+   "colour": "text",
+   "label": "text"
+  },
+  "response": {
+   "id": "d5a94229-9634-0e54-a7a2-1f5c368d3255",
+   "start_date": "2026-12-31",
+   "end_date": "2026-12-31",
+   "colour": "text",
+   "label": "text"
+  },
+  "note": ""
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/schedule_color_blocks/{id}",
+  "status": 204,
+  "query": "",
+  "request": null,
+  "response": null,
+  "note": ""
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/schedule_color_blocks/{id}",
+  "status": 200,
+  "query": "",
+  "request": {
+   "label": "text"
+  },
+  "response": {
+   "label": "text",
+   "id": "d5a94229-9634-0e54-a7a2-1f5c368d3255",
+   "start_date": "2026-12-31",
+   "end_date": "2026-12-31",
+   "colour": "text"
+  },
   "note": ""
  },
  {

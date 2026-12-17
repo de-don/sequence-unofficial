@@ -4,28 +4,29 @@ Unofficial Python client and command-line tool for the [Sequence](https://www.se
 
 > **Unofficial. Not affiliated with, endorsed by, or supported by Sequence.**
 > It talks to the same JSON backend the Sequence web dashboard uses, which is undocumented and can change
-> or break at any time. Status: **v0.2, alpha: reads everything, writes workouts / planner / tests / custom exercises.**
+> or break at any time. Status: **1.0, beta: reads everything seen so far and writes workouts, the planner, goals, tests, custom exercises and daily metrics.** 1.0 means the library's own API follows SemVer; the backend it talks to does not promise anything.
 
-## What works (v0.1)
+## What works
 
 - Login with session persistence (cookie + CSRF token, stored with mode 0600, never the password) and automatic re-login
   when the session expires.
-- Typed, access to everything observed so far: account/preferences, workouts (with exercises and sets),
+- Typed access to everything observed so far: account/preferences, workouts (with exercises and sets),
   categories, exercise library, planner months, custom tests and their progress, dashboard, a few metrics.
   See [docs/api.md](docs/api.md) for every endpoint, whether it is *verified* or *experimental*, and a sample.
 - A CLI (`sequence-unofficial`, short alias `squ`) with `--json` on the data commands (not `login`, `logout`, `raw`; `raw` always prints JSON), and a best-effort JSON export (`export`).
-- Writes (new in 0.2, off by default): create/update/delete workouts, their exercises and sets, schedule workouts
-  and tests in the planner, create custom exercises and test templates, add test results. Every write endpoint was
+- Writes (off by default): create/update/delete workouts, their exercises and sets, schedule workouts and tests in the
+  planner (also in bulk), planner notes, events and phases, goals, custom exercises, test templates and results, daily
+  metrics and their values. Every write endpoint was
   sent live on a throwaway object. The CLI is read-only unless you pass the global `--allow-writes` flag (`squ --allow-writes planner schedule <workout-id> 2026-12-30`, also `planner unschedule|note`, `workouts delete`, `goals add|delete`); the library has everything (`Sequence(allow_writes=True)`).
 
 ## Install
 
-Not on PyPI yet. From a checkout:
-
 ```bash
-pip install -e .            # Python >= 3.10
-pip install -e ".[keyring]" # optional: read the password from the OS keyring (on macOS the `security` tool is tried first, no extra package needed)
+pip install sequence-unofficial            # Python >= 3.10
+pip install "sequence-unofficial[keyring]" # optional: read the password from the OS keyring (on macOS the `security` tool is tried first, no extra package needed)
 ```
+
+From a checkout: `pip install -e .`.
 
 ## CLI
 
@@ -124,7 +125,7 @@ See [tools/README.md](tools/README.md) for the capture → sanitize → fixtures
 - **Unofficial.** Not affiliated with or endorsed by Sequence. "Sequence" is their name; no logos or branding are used here.
 - This library uses **your own account** through the same endpoints the web app uses. It is not a public, supported API:
   it may break at any time, and Sequence may change or restrict access.
-- **No warranty** (see the MIT [LICENSE](LICENSE)). Writes — once they exist — can damage your training plan:
+- **No warranty** (see the MIT [LICENSE](LICENSE)). Writes can damage your training plan:
   keep `allow_writes` off unless you need it, preview with `dry_run`, and keep your own backups (`squ export` is best effort, not a guaranteed full backup).
 - **Use it gently.** The client throttles itself; please do not remove that or run it in tight loops or in bulk.
 - **Read Sequence's Terms of Service yourself** and decide whether this use is acceptable for you.
@@ -135,11 +136,11 @@ What this repository deliberately does **not** contain: HAR files, cookies, toke
 dashboard's JavaScript bundle, logos, the built-in exercise library text or thumbnails, or paid plan/template content.
 The samples in `docs/samples/` are sanitized (structure and types only) and checked by `tools/lint_samples.py`.
 
-## Roadmap
+## Not covered
 
-Writes will be added one at a time as they are captured, lowest risk first: add a test result, create a note, schedule a
-single workout, create/edit a workout, move a scheduled item, create a test template, single deletes, bulk schedule and
-clear. Each needs a capture, a fixture and a round-trip check on a throwaway object.
+"Clear planner" (it would wipe everything you scheduled), plans and packs (not available on the Trial plan: 403),
+workout widgets (logbook attachments are sent as-is, not modelled), the menstrual-cycle tracker, billing and account
+settings. Open an issue if you need one of them.
 
 ## License
 

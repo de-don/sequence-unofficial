@@ -163,3 +163,28 @@ class Schedules(Resource):
             confirm=confirm,
             backup=lambda: {"event_id": event_id, "note": "content not re-readable by id; see the planner"},
         )
+
+    def add_phase(self, start: date, end: date, label: str, colour: str = "#673ab7") -> Any:
+        """A coloured training phase from ``start`` to ``end`` in the planner (``colour``: ``#rrggbb``)."""
+        body = {
+            "start_date": start.isoformat(),
+            "end_date": end.isoformat(),
+            "colour": colour,
+            "label": label,
+        }
+        return self._c.request(ep.COLOR_BLOCK_CREATE, body=body)
+
+    def update_phase(self, phase_id: str, **fields: Any) -> Any:
+        """``label``, ``colour``, ``start_date``, ``end_date`` (use the id add_phase returned)."""
+        return self._c.request(ep.COLOR_BLOCK_UPDATE, path_params={"id": phase_id}, body=fields)
+
+    def delete_phase(self, phase_id: str, *, confirm: str | None = None) -> None:
+        self._c.request(
+            ep.COLOR_BLOCK_DELETE,
+            path_params={"id": phase_id},
+            confirm=confirm,
+            backup=lambda: {
+                "color_block_id": phase_id,
+                "note": "content not re-readable by id; see the planner",
+            },
+        )
