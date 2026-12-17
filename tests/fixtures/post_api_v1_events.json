@@ -1,0 +1,36 @@
+{
+ "method": "POST",
+ "path": "/api/v1/events",
+ "status": 201,
+ "query": "",
+ "request": {
+  "event": {
+   "name": "text",
+   "event_date": "2026-12-31",
+   "event_type": "competition",
+   "description": "text",
+   "countdown_type": "daily",
+   "countup_enabled": false
+  }
+ },
+ "response": {
+  "id": "786fbc94-48fd-d6da-2802-78a93afb9134",
+  "name": "text",
+  "event_date": "2026-12-31",
+  "event_type": "competition",
+  "description": "text",
+  "color": null,
+  "created_at": "2026-12-17T05:44:10.901+02:00",
+  "updated_at": "2026-12-17T05:44:10.901+02:00",
+  "countdown_type": "daily",
+  "countup_enabled": false,
+  "countup_max_days": null,
+  "days_until": 14,
+  "days_since": -14,
+  "weeks_until": 2,
+  "weeks_since": -2,
+  "countdown_display": "text",
+  "is_upcoming": true
+ },
+ "note": "planner: create event"
+}

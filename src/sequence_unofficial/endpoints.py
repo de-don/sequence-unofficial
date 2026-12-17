@@ -272,6 +272,32 @@ TEST_SCHEDULE_CREATE: Endpoint[Any] = _w(
     "test_schedule_create", "POST", "/api/v1/scheduled_custom_tests", "tests"
 )
 TEST_SCHEDULE_DELETE = _del("test_schedule_delete", "/api/v1/scheduled_custom_tests/{id}", "tests")
+SCHEDULE_BULK: Endpoint[Any] = _w(
+    "schedule_bulk",
+    "POST",
+    "/api/v1/scheduled_activities/new_calendar_bulk",
+    "schedules",
+    note="answers {data: [dates]} only, without the ids of the new planner items: read the planner to "
+    "get them. num_times counts workouts; the web app's default is 10 and nothing caps it",
+)
+NOTE_CREATE: Endpoint[Any] = _w(
+    "note_create",
+    "POST",
+    "/api/v1/scheduled_notes",
+    "schedules",
+    note="style: note, milestone or rest (events and phases use other endpoints); others answer 422",
+)
+NOTE_UPDATE: Endpoint[Any] = _w("note_update", "PATCH", "/api/v1/scheduled_notes/{id}", "schedules")
+NOTE_DELETE = _del("note_delete", "/api/v1/scheduled_notes/{id}", "schedules")
+EVENT_CREATE: Endpoint[Any] = _w(
+    "event_create",
+    "POST",
+    "/api/v1/events",
+    "schedules",
+    note="event_type seen: competition; countdown_type seen: daily",
+)
+EVENT_UPDATE: Endpoint[Any] = _w("event_update", "PATCH", "/api/v1/events/{id}", "schedules")
+EVENT_DELETE = _del("event_delete", "/api/v1/events/{id}", "schedules")
 
 ENDPOINTS: tuple[Endpoint[Any], ...] = (
     SIGNIN,
@@ -316,4 +342,11 @@ ENDPOINTS: tuple[Endpoint[Any], ...] = (
     TEST_RESULT_DELETE,
     TEST_SCHEDULE_CREATE,
     TEST_SCHEDULE_DELETE,
+    SCHEDULE_BULK,
+    NOTE_CREATE,
+    NOTE_UPDATE,
+    NOTE_DELETE,
+    EVENT_CREATE,
+    EVENT_UPDATE,
+    EVENT_DELETE,
 )

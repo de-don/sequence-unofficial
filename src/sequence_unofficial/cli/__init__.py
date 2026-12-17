@@ -1,4 +1,4 @@
-"""Command line interface: ``sequence-unofficial`` (alias ``squ``). Read-only in v0.1.
+"""Command line interface: ``sequence-unofficial`` (alias ``squ``). Read-only unless ``--allow-writes``.
 
 Exit codes: 0 ok, 1 error, 2 authentication problem (or bad usage), 3 outcome of a write unknown.
 ``login``, ``logout`` and ``raw`` have no ``--json`` (``raw`` always prints JSON).
@@ -58,7 +58,12 @@ def _main(
     version: Annotated[
         bool | None, typer.Option("--version", callback=_version, is_eager=True, help="Show version.")
     ] = None,
+    allow_writes: Annotated[
+        bool, typer.Option("--allow-writes", help="Enable the commands that change data (off by default).")
+    ] = False,
 ) -> None:
+    global _writes_allowed
+    _writes_allowed = allow_writes
     logging.basicConfig(format="%(levelname)s %(name)s: %(message)s")
     level = [logging.ERROR, logging.WARNING, logging.DEBUG][min(verbose, 2)]
     logging.getLogger("sequence_unofficial").setLevel(level)
@@ -93,8 +98,12 @@ def _prompt_credentials() -> Credentials | None:
     return Credentials(email, password)
 
 
+_writes_allowed = False
+
+
 def _client() -> Sequence:
-    return Sequence(credential_provider=_prompt_credentials)  # writes stay disabled in the CLI
+    # Writes stay disabled unless the user passed the global --allow-writes flag.
+    return Sequence(credential_provider=_prompt_credentials, allow_writes=_writes_allowed)
 
 
 def _json(data: Any) -> None:
@@ -210,6 +219,18 @@ def workouts_show(workout_id: str, json_out: JsonOpt = False) -> None:
             out.print(f"     set {_s(s.position)}: {', '.join(parts)}")
 
 
+@workouts.command("delete")
+@_guard
+def workouts_delete(
+    workout_id: str,
+    confirm: Annotated[str, typer.Option(help="Repeat the workout id to confirm.")],
+) -> None:
+    """Delete a workout (a copy is saved to the backup directory first). Needs --allow-writes."""
+    with _client() as sq:
+        sq.activities.delete(workout_id, confirm=confirm)
+    out.print(f"deleted {workout_id} (backup in {sq.backup_dir})")
+
+
 @exercises.command("list")
 @_guard
 def exercises_list(
@@ -263,6 +284,39 @@ def planner_month(
             for d in days
         ],
     )
+
+
+@planner.command("schedule")
+@_guard
+def planner_schedule(workout_id: str, on: Annotated[str, typer.Argument(help="YYYY-MM-DD")]) -> None:
+    """Put a workout on a planner day. Needs --allow-writes."""
+    with _client() as sq:
+        item = sq.schedules.schedule(workout_id, date.fromisoformat(on))
+    out.print(f"scheduled: {item.get('id')} on {on}")
+
+
+@planner.command("unschedule")
+@_guard
+def planner_unschedule(
+    item_id: str, confirm: Annotated[str, typer.Option(help="Repeat the item id to confirm.")]
+) -> None:
+    """Remove one scheduled workout from the planner (the workout stays). Needs --allow-writes."""
+    with _client() as sq:
+        sq.schedules.unschedule(item_id, confirm=confirm)
+    out.print(f"unscheduled {item_id}")
+
+
+@planner.command("note")
+@_guard
+def planner_note(
+    on: Annotated[str, typer.Argument(help="YYYY-MM-DD")],
+    title: str,
+    text: Annotated[str, typer.Option(help="Note body.")] = "",
+) -> None:
+    """Add a note to a planner day. Needs --allow-writes."""
+    with _client() as sq:
+        note = sq.schedules.add_note(date.fromisoformat(on), title, f"<p>{text}</p>" if text else "")
+    out.print(f"note: {note.get('id')}")
 
 
 @tests.command("list")

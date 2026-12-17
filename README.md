@@ -16,7 +16,7 @@ Unofficial Python client and command-line tool for the [Sequence](https://www.se
 - A CLI (`sequence-unofficial`, short alias `squ`) with `--json` on the data commands (not `login`, `logout`, `raw`; `raw` always prints JSON), and a best-effort JSON export (`export`).
 - Writes (new in 0.2, off by default): create/update/delete workouts, their exercises and sets, schedule workouts
   and tests in the planner, create custom exercises and test templates, add test results. Every write endpoint was
-  sent live on a throwaway object. The CLI is still read-only; use the library (`Sequence(allow_writes=True)`).
+  sent live on a throwaway object. The CLI is read-only unless you pass the global `--allow-writes` flag (`squ --allow-writes planner schedule <workout-id> 2026-12-30`, also `planner unschedule|note`, `workouts delete`); the library has everything (`Sequence(allow_writes=True)`).
 
 ## Install
 
@@ -46,7 +46,7 @@ squ logout                      # removes the local session
 ```
 
 Exit codes: `0` ok, `1` error, `2` authentication problem / bad usage, `3` a write may or may not have been applied
-(`OutcomeUnknown`; no write exists yet). `-v` / `-vv` show warnings / debug logs. Secrets (password, cookies, CSRF
+(`OutcomeUnknown`; only with `--allow-writes`). `-v` / `-vv` show warnings / debug logs. Secrets (password, cookies, CSRF
 token) are redacted from this library's own log lines. If *your* application turns on DEBUG for the root logger,
 `httpx`/`httpcore` log their own lines (including response headers such as `Set-Cookie`) and this library cannot
 redact those: keep the `httpx` and `httpcore` loggers at WARNING or above.

@@ -3,6 +3,15 @@
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/),
 versioning: [SemVer](https://semver.org/) (0.x: the API may change between minors).
 
+## [0.2.0a2] - 2026-12-17
+
+### Added
+- Planner: notes / milestones / rest days (`scheduled_notes`), events (countdowns), bulk scheduling of a workout on
+  weekdays (`schedules.bulk_schedule`, refuses more than 60 workouts unless `allow_many=True`; the server answers
+  with dates only, no ids), all live-verified on throwaway objects.
+- CLI: global `--allow-writes` plus `planner schedule|unschedule|note` and `workouts delete --confirm`.
+- Still not covered: phases, daily metrics, "clear planner", plans, widgets.
+
 ## [0.2.0a1] - 2026-12-17
 
 ### Added

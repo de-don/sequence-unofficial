@@ -1,1 +1,2 @@
 /api/v1/scheduled_activities/new_calendar
+/api/v1/scheduled_activities/new_calendar_bulk

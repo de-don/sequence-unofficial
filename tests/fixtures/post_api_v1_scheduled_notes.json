@@ -1,0 +1,25 @@
+{
+ "method": "POST",
+ "path": "/api/v1/scheduled_notes",
+ "status": 201,
+ "query": "",
+ "request": {
+  "scheduled_note": {
+   "title": "text",
+   "style": "note",
+   "scheduled_at": "2026-12-31",
+   "description": "text"
+  }
+ },
+ "response": {
+  "id": "a7fbc1ae-993c-8c34-9929-a5bb27b7b844",
+  "schedule_id": "3bf3e627-8be3-7370-1906-4dd63f08b542",
+  "scheduled_at": "2026-12-31",
+  "title": "text",
+  "description": "text",
+  "style": "note",
+  "templated_schedule_apply_id": null,
+  "goals": []
+ },
+ "note": "planner: add note 31 Dec"
+}

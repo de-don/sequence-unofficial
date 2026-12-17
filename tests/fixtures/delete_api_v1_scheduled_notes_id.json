@@ -1,0 +1,9 @@
+{
+ "method": "DELETE",
+ "path": "/api/v1/scheduled_notes/{id}",
+ "status": 204,
+ "query": "",
+ "request": null,
+ "response": null,
+ "note": ""
+}
