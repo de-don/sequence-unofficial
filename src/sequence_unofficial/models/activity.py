@@ -43,6 +43,9 @@ class ExerciseLibraryItem(SequenceModel):
     usage_count: int | None = None
     usage: ExerciseUsage | None = None
     progression_options: list[Any] | None = None
+    unilateral: bool | None = None
+    """One side at a time (one-arm hang, split squat): set values are per side."""
+    force_sensor: bool | None = None
 
 
 class ActivitySet(SequenceModel):
@@ -64,6 +67,11 @@ class ActivitySet(SequenceModel):
     target_rpe: Num = None
     actual_rpe: Num = None
     progression_option_id: str | None = None
+    left_weight: Num = None
+    """Unilateral exercises: the left side's own value (None = same as the right)."""
+    left_reps: int | None = None
+    left_duration_seconds: int | None = None
+    left_progression_option_id: str | None = None
 
 
 class ActivityExercise(SequenceModel):
@@ -82,6 +90,9 @@ class ActivityExercise(SequenceModel):
     superset_id: str | None = None
     rounds: int | None = None
     round_based: bool | None = None
+    unilateral: bool | None = None
+    side_rest_seconds: int | None = None
+    """Unilateral exercises: rest between the two sides (default 15 s)."""
     exercise_library_item: ExerciseLibraryItem | None = None
     sets: list[ActivitySet] | None = None
     alternates: list[Any] | None = None
