@@ -3,6 +3,15 @@
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/),
 versioning: [SemVer](https://semver.org/) (0.x: the API may change between minors).
 
+## [1.1.0] - 2026-12-21
+
+Sequence added unilateral (one side at a time) exercises on 2026-11-28; the client now understands them.
+
+### Added
+- Models: `ExerciseLibraryItem.unilateral` / `force_sensor`, `ActivityExercise.unilateral` / `side_rest_seconds`, and the left side's own set values `ActivitySet.left_weight` / `left_reps` / `left_duration_seconds` / `left_progression_option_id`.
+- `activities.set_unilateral(exercise_id, on, side_rest_seconds=...)` turns the mode on or off for one exercise in one workout; `add_set` / `update_set` accept the `left_*` fields. `exercises.create(..., unilateral=True)` was already sent and is now verified live.
+- All fields verified live on throwaway data (created and deleted again).
+
 ## [1.0.0] - 2026-12-17
 
 First stable release: the public API (`Sequence`, its resources, the CLI, the exceptions) now follows SemVer.

@@ -226,3 +226,35 @@ def test_daily_metrics_and_phase_bodies(mock: respx.MockRouter, make_client: Any
         "colour": "#673ab7",
         "label": "Strength",
     }
+
+
+def test_unilateral_helpers_send_the_captured_fields(mock: respx.MockRouter, make_client: Any) -> None:
+    mock.post("/signin").mock(return_value=signin_response())
+    client: Sequence = make_client(allow_writes=True)
+    ex = mock.patch("/api/v1/activity_exercises/e1").mock(return_value=httpx.Response(200, json={"id": "e1"}))
+    st = mock.patch("/api/v1/activity_exercise_sets/s1").mock(
+        return_value=httpx.Response(200, json={"id": "s1"})
+    )
+    client.activities.set_unilateral("e1", True, side_rest_seconds=20)
+    client.activities.update_set("s1", left_weight=16, left_duration_seconds=8)
+    assert json.loads(sent(ex)[0].content) == {
+        "activity_exercise": {"unilateral": True, "side_rest_seconds": 20}
+    }
+    assert json.loads(sent(st)[0].content) == {
+        "activity_exercise_set": {"left_weight": 16, "left_duration_seconds": 8}
+    }
+
+
+def test_unilateral_fields_are_parsed() -> None:
+    from sequence_unofficial.models import ActivityExercise
+
+    e = ActivityExercise.model_validate(
+        {
+            "id": "e",
+            "unilateral": True,
+            "side_rest_seconds": 15,
+            "sets": [{"id": "s", "weight": "20.0", "left_weight": "16.0", "left_duration_seconds": 8}],
+        }
+    )
+    assert e.unilateral is True and e.side_rest_seconds == 15
+    assert e.sets and e.sets[0].left_weight == 16 and e.sets[0].left_duration_seconds == 8

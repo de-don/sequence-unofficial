@@ -108,12 +108,24 @@ class Activities(Resource):
 
     def add_set(self, exercise_id: str, position: int, **fields: Any) -> Any:
         """Add a set: ``weight``, ``reps``, ``duration_seconds``, ``distance_meters``, ``rest_seconds``,
-        ``kind`` (``normal``)... Which of them matter depends on the exercise's category."""
+        ``kind`` (``normal``)... Which of them matter depends on the exercise's category.
+        For a unilateral exercise ``left_weight``, ``left_reps``, ``left_duration_seconds`` give the
+        left side its own values (the others apply to the right)."""
         fields.setdefault("kind", "normal")
         body = {
             "activity_exercise_set": {"activity_exercise_id": exercise_id, "position": position, **fields}
         }
         return self._c.request(ep.ACTIVITY_SET_CREATE, body=body)
+
+    def set_unilateral(
+        self, exercise_id: str, unilateral: bool = True, *, side_rest_seconds: int | None = None
+    ) -> Any:
+        """Turn the one-side-at-a-time mode on or off for an exercise inside one workout.
+        Set values are then per side; use ``update_set(..., left_weight=..)`` for a different left side."""
+        fields: dict[str, Any] = {"unilateral": unilateral}
+        if side_rest_seconds is not None:
+            fields["side_rest_seconds"] = side_rest_seconds
+        return self.update_exercise(exercise_id, **fields)
 
     def update_set(self, set_id: str, **fields: Any) -> Any:
         return self._c.request(
